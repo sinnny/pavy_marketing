@@ -1,8 +1,8 @@
+import "./concepts.css";
 import { createRoot } from "react-dom/client";
 import { PavyLogo } from "@pavy/ui";
 import { BuyerConcept } from "./BuyerConcept";
 import { OperatorConcept } from "./OperatorConcept";
-import "./concepts.css";
 
 const operator =
   new URLSearchParams(location.search).get("view") === "operator";

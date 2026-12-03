@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import path from "node:path";
+import signals from "../../src/concepts/linen-signals.json" with { type: "json" };
 
 const [frontend, baseUrl] = process.argv.slice(2);
 const require = createRequire(
@@ -61,13 +62,49 @@ try {
     await page.getByText("인사이트 열람", { exact: true }).waitFor();
     assert.equal(await page.getByRole("alert").count(), 0);
     await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
-    const opener = page.getByRole("button", { name: "스마트 CRM 개선 기록 보기" });
+    const entry = signals.color;
+    const colourTopic = page.getByRole("button", {
+      name: new RegExp(entry.label),
+    });
+    await colourTopic.click();
+    assert.equal(await colourTopic.getAttribute("aria-pressed"), "true");
+    await page
+      .locator(".obs-quote")
+      .getByText(entry.quote, { exact: false })
+      .waitFor();
+    await page
+      .frameLocator(".inline-consultation iframe")
+      .getByText(entry.question, { exact: true })
+      .waitFor();
+    const opener = page.getByRole("button", {
+      name: "스마트 CRM 개선 기록 보기",
+    });
     await opener.click();
     const crm = page.frameLocator('iframe[title*="개선 기록"]');
     await crm.getByRole("button", { name: "개선 기록 열기" }).click();
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
-    assert.equal(await opener.evaluate(button => button === document.activeElement), true);
+    assert.equal(
+      await opener.evaluate((button) => button === document.activeElement),
+      true,
+    );
+    await page.goto(
+      new URL("/concepts/?view=buyer&signal=color", baseUrl).href,
+    );
+    const source = page.getByRole("link", { name: new RegExp(entry.reviewId) });
+    await source.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(new URL(page.url()).hash, "#source");
+    assert.ok(
+      (await page.locator("#source blockquote").innerText()).includes(
+        entry.quote,
+      ),
+    );
+    await page.getByText("구매 옵션 확인", { exact: true }).click();
+    await page
+      .locator("#source")
+      .getByText(entry.options, { exact: true })
+      .waitFor();
     assert.deepEqual(errors, []);
     await page.close();
   }
