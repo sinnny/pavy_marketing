@@ -46,7 +46,7 @@ export function useLocale() {
   const location = useLocation();
 
   const currentLanguage: SupportedLanguage =
-    lang && isSupportedLanguage(lang) ? lang : 'ko';
+    lang && isSupportedLanguage(lang) ? lang : detectLanguage();
 
   const changeLanguage = useCallback(
     (newLang: SupportedLanguage) => {

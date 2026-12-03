@@ -22,11 +22,11 @@ type HastNode = {
   children?: HastNode[];
 };
 function rehypeAutoSlug() {
-  const slugify = (text: string) =>
+  const slugify = (text: string, excluded: RegExp) =>
     text
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(excluded, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-')
       .replace(/^-|-$/g, '');
@@ -44,7 +44,9 @@ function rehypeAutoSlug() {
         /^h[2-4]$/.test(node.tagName)
       ) {
         const existing = (node.properties?.id as string | undefined) ?? '';
-        let id = existing || slugify(toText(node));
+        const text = toText(node);
+        // Keep previously published fragments for headings containing Latin text or digits.
+        let id = existing || slugify(text, /[^a-z0-9\s-]/g) || slugify(text, /[^\p{L}\p{N}\p{M}\s-]/gu);
         if (id) {
           let n = 2;
           const base = id;

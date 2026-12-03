@@ -21,10 +21,9 @@ function MdxAnchor({ href, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorE
     return <Link to={localePath(href)} {...rest}>{children}</Link>;
   }
 
-  // Relative path (e.g. "./origin-not-allowed") — let the router resolve it
-  // against the current docs path. <Link to> with a relative value uses the
-  // matched route as base, which is the correct behaviour for cross-doc links.
-  return <Link to={href} {...rest}>{children}</Link>;
+  // A sibling MDX article is relative to the document directory.
+  const target = new URL(href, window.location.href);
+  return <Link to={target.pathname + target.search + target.hash} {...rest}>{children}</Link>;
 }
 
 const components = {
