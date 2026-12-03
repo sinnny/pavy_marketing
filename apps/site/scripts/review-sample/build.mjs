@@ -83,6 +83,7 @@ await writeFile(
 for (const [page, title] of [
   ["map", "리뷰 지도"],
   ["crm", "개선 기록"],
+  ["source", "구매 후기 원문"],
 ]) {
   await writeFile(
     path.join(out, page + ".html"),
@@ -99,7 +100,7 @@ const currentChunks = new Set(
 );
 for (const file of await readdir(out)) {
   if (
-    /^(?:chunk|map|crm)-[A-Z0-9]{8}\.js$/.test(file) &&
+    /^(?:chunk|map|crm|source)-[A-Z0-9]{8}\.js$/.test(file) &&
     !currentChunks.has(file)
   ) {
     await unlink(path.join(out, file));

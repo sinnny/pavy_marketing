@@ -62,19 +62,36 @@ try {
     await page.getByText("인사이트 열람", { exact: true }).waitFor();
     assert.equal(await page.getByRole("alert").count(), 0);
     await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
-    const drum = page.getByRole("slider", { name: "리뷰 주제 탐색" });
-    await drum.focus();
+    const index = page.getByRole("group", { name: "리뷰 주제 선택" });
+    const heights = await index
+      .locator("button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => [
+          button.dataset.topic,
+          button.querySelector(".bar-well i").getBoundingClientRect().height,
+        ]),
+      );
+    const maximum = Math.max(...heights.map(([, height]) => height));
+    const maxReviews = Math.max(
+      ...Object.values(signals).map((signal) => signal.count),
+    );
+    for (const [topic, height] of heights)
+      assert.ok(
+        Math.abs(height / maximum - signals[topic].count / maxReviews) < 0.005,
+      );
+    await index.getByRole("button").first().focus();
     await page.keyboard.press("End");
     assert.equal(
-      await drum.getAttribute("aria-valuetext"),
-      signals.packaging.label,
+      await index
+        .locator('[data-topic="packaging"]')
+        .getAttribute("aria-pressed"),
+      "true",
     );
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "원문 고정 해제" }).waitFor();
-    await page.keyboard.press("Escape");
-    await page
-      .getByRole("button", { name: "원문 고정 해제" })
-      .waitFor({ state: "detached" });
+    await page.keyboard.press("Home");
+    assert.equal(
+      await index.locator('[data-topic="fit"]').getAttribute("aria-pressed"),
+      "true",
+    );
     const mapOpener = page.getByRole("button", { name: "제품 리뷰 지도" });
     await mapOpener.click();
     const mapLegend = page
@@ -89,15 +106,29 @@ try {
     );
 
     const entry = signals.color;
-    const picker = page.getByLabel("리뷰 주제 선택", { exact: true });
-    await picker.click();
-    const colourTopic = page.getByRole("button", {
-      name: new RegExp(entry.label),
-    });
+    const colourTopic = index.locator('[data-topic="color"]');
     if (touch) await colourTopic.tap();
     else await colourTopic.click();
-    assert.equal(await drum.getAttribute("aria-valuetext"), entry.label);
-    assert.ok((await picker.innerText()).includes("121건"));
+    assert.equal(await colourTopic.getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await page.locator(".travel-quote q").textContent(),
+      entry.quote,
+    );
+    const sourceOpener = page.getByRole("button", {
+      name: new RegExp(entry.reviewId),
+    });
+    await sourceOpener.click();
+    const official = page.frameLocator('iframe[title*="구매 후기 원문"]');
+    await official.getByText(entry.quote, { exact: false }).first().waitFor();
+    await official
+      .getByRole("button", { name: /전체 리뷰와 문맥 보기/ })
+      .click();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog:modal").waitFor({ state: "hidden" });
+    assert.equal(
+      await sourceOpener.evaluate((el) => el === document.activeElement),
+      true,
+    );
     const answerFrame = page.frameLocator(".inline-consultation iframe");
     await answerFrame.getByText(entry.question, { exact: true }).waitFor();
     assert.equal(
@@ -150,7 +181,7 @@ try {
     viewport: { width: 1440, height: 900 },
   });
   await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
-  const drum = page.getByRole("slider", { name: "리뷰 주제 탐색" });
+  const chart = page.getByRole("group", { name: "리뷰 주제 선택" });
   const launcher = page.getByRole("button", {
     name: signals.fit.question,
     exact: true,
@@ -191,23 +222,19 @@ try {
   await page.mouse.click(2, 2);
   await popup.waitFor({ state: "hidden" });
   assert.equal(
-    await drum.getAttribute("aria-valuetext"),
-    signals.delivery.label,
+    await chart.locator('[data-topic="delivery"]').getAttribute("aria-pressed"),
+    "true",
   );
   const docked = await page
     .locator(".inline-consultation iframe")
     .boundingBox();
   assert.ok(Math.abs(docked.height / docked.width - 5 / 3) < 0.02);
   await page.reload();
-  await drum.waitFor();
-  const area = await drum.boundingBox();
-  const x = area.x + area.width * 0.31;
-  const y = area.y + area.height / 2;
-  await page.mouse.move(x, y);
-  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
-  await page.mouse.click(x, y);
-  await page.mouse.move(area.x + area.width * 0.84, y);
-  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
+  await chart.locator('[data-topic="color"]').click();
+  assert.equal(
+    await page.locator(".travel-quote q").textContent(),
+    signals.color.quote,
+  );
   await page.evaluate(() => {
     const region = document.querySelector(".archive-travel");
     const sheet = document.querySelector(".archive-scene");
@@ -220,13 +247,15 @@ try {
     () =>
       Number(
         getComputedStyle(document.querySelector(".travel-quote")).opacity,
-      ) > 0.9,
+      ) > 0.9 && document.querySelector(".evidence-composition").inert,
   );
   assert.equal(
-    (await page.locator(".travel-quote q").innerText()).trim(),
+    (await page.locator(".travel-quote q").textContent()).trim(),
     signals.color.quote,
   );
-  assert.ok(await page.locator(".archive-hero").evaluate((el) => el.inert));
+  assert.ok(
+    await page.locator(".evidence-composition").evaluate((el) => el.inert),
+  );
   await page.evaluate(() =>
     window.scrollTo({
       top: document.documentElement.scrollHeight,
@@ -250,9 +279,12 @@ try {
   );
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForFunction(
-    () => !document.querySelector(".archive-hero").inert,
+    () => !document.querySelector(".evidence-composition").inert,
   );
-  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
+  assert.equal(
+    await chart.locator('[data-topic="color"]').getAttribute("aria-pressed"),
+    "true",
+  );
 
   for (const [width, height] of [
     [430, 932],
@@ -267,7 +299,7 @@ try {
     );
     await page.waitForFunction(
       () =>
-        document.querySelector(".archive-hero").inert &&
+        document.querySelector(".evidence-composition").inert &&
         getComputedStyle(document.querySelector(".travel-quote")).opacity ===
           "0",
     );
@@ -276,6 +308,17 @@ try {
       "1",
     );
   }
+  await page.goto(new URL("/concepts/review/", baseUrl).href);
+  await page.getByRole("link", { name: /전체 7장 콘텐츠 구성안/ }).click();
+  assert.equal(new URL(page.url()).pathname, "/concepts/content/");
+  assert.equal(
+    await page.locator('section[aria-labelledby="now"] li').count(),
+    2,
+  );
+  assert.equal(
+    await page.locator('section[aria-labelledby="next"] li').count(),
+    5,
+  );
   console.log(
     "Review-to-answer scroll, map and CRM passed at five viewport sizes.",
   );

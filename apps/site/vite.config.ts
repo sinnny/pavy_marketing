@@ -155,6 +155,7 @@ export default defineConfig({
         site: resolve(__dirname, 'index.html'),
         concepts: resolve(__dirname, 'concepts/index.html'),
         conceptReview: resolve(__dirname, 'concepts/review/index.html'),
+        conceptContent: resolve(__dirname, 'concepts/content/index.html'),
       },
       output: {
         manualChunks: {

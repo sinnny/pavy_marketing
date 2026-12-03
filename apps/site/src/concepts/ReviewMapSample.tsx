@@ -14,7 +14,7 @@ function ProductFrame({
   selected,
   onSelect,
   onClose,
-}: Partial<MapSampleProps> & { panel: "map" | "crm"; onClose?: () => void }) {
+}: Partial<MapSampleProps> & { panel: "map" | "crm" | "source" }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(panel === "map" ? 390 : 66);
 
@@ -22,7 +22,7 @@ function ProductFrame({
     const target = frame.current?.contentWindow;
     if (!target) return;
     const syncSelection = () => {
-      if (selected)
+      if (panel === "map" && selected)
         target.postMessage(
           { type: "pavy-sample-select", signal: selected },
           location.origin,
@@ -51,18 +51,20 @@ function ProductFrame({
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [selected, onSelect, onClose]);
+  }, [panel, selected, onSelect, onClose]);
 
+  const titles = {
+    map: "Pavy 스마트 CRM 리뷰 지도 샘플",
+    crm: "Pavy 스마트 CRM 개선 기록 샘플",
+    source: "Pavy 스마트 CRM 구매 후기 원문 샘플",
+  };
+  const query = panel === "source" && selected ? "?signal=" + selected : "";
   return (
     <iframe
       ref={frame}
-      title={
-        panel === "map"
-          ? "Pavy 스마트 CRM 리뷰 지도 샘플"
-          : "Pavy 스마트 CRM 개선 기록 샘플"
-      }
-      src={`/samples/reviews/${panel}.html`}
-      loading={panel === "map" ? "eager" : "lazy"}
+      title={titles[panel]}
+      src={`/samples/reviews/${panel}.html${query}`}
+      loading={panel === "crm" ? "lazy" : "eager"}
       style={{ display: "block", width: "100%", height, border: 0 }}
     />
   );
@@ -74,4 +76,14 @@ export function ReviewMapSample(props: MapSampleProps) {
 
 export function ReviewCrmSample({ onClose }: { onClose: () => void }) {
   return <ProductFrame panel="crm" onClose={onClose} />;
+}
+
+export function ReviewSourceSample({
+  selected,
+  onClose,
+}: {
+  selected: LinenSignal;
+  onClose: () => void;
+}) {
+  return <ProductFrame panel="source" selected={selected} onClose={onClose} />;
 }

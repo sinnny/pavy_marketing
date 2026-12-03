@@ -3,7 +3,7 @@ import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import { SampleWidget } from "../components/concepts/SampleWidget";
 import { initialSignal } from "../components/concepts/sample-topics";
 import { Modal, SampleLabel, ViewLink } from "./ConceptParts";
-import { ArchiveReader } from "./ArchiveReader";
+import { EvidenceReader } from "./EvidenceReader";
 import { ReviewCrmSample, type LinenSignal } from "./ReviewMapSample";
 import linenSignals from "./linen-signals.json" with { type: "json" };
 import "./operator-observatory.css";
@@ -70,7 +70,7 @@ export function OperatorConcept() {
   }, [chatView]);
   return (
     <main id="story" className="observatory">
-      <ArchiveReader
+      <EvidenceReader
         topic={signal}
         onCommit={choose}
         onConsult={(next, button) => {
@@ -176,14 +176,20 @@ export function OperatorConcept() {
               <nav className="obs-actions" aria-label="스마트 CRM 샘플">
                 <button
                   type="button"
-                  onClick={() => openMap(chatTopic)}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    openMap(chatTopic);
+                  }}
                   aria-haspopup="dialog"
                 >
                   제품 리뷰 지도 <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCrmOpen(true)}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setCrmOpen(true);
+                  }}
                   aria-haspopup="dialog"
                 >
                   스마트 CRM 개선 기록 보기{" "}
@@ -193,7 +199,7 @@ export function OperatorConcept() {
             </div>
           </section>
         )}
-      </ArchiveReader>
+      </EvidenceReader>
       <footer className="obs-footer">
         <ViewLink signal={chatTopic} />
       </footer>

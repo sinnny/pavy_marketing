@@ -19,16 +19,19 @@ await i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 const root = document.getElementById("root");
-const crm = location.pathname.endsWith("/crm.html");
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !event.defaultPrevented && parent !== window) {
     event.preventDefault();
     parent.postMessage({ type: "pavy-sample/close" }, location.origin);
   }
 });
-const Component = crm
-  ? (await import("./crm.jsx")).CrmSample
-  : (await import("./map.jsx")).MapSample;
+const panels = {
+  "crm.html": () => import("./crm.jsx").then((module) => module.CrmSample),
+  "map.html": () => import("./map.jsx").then((module) => module.MapSample),
+  "source.html": () =>
+    import("./source.jsx").then((module) => module.SourceSample),
+};
+const Component = await panels[location.pathname.split("/").pop()]();
 createRoot(root).render(<Component />);
 new ResizeObserver(() => {
   parent.postMessage(
