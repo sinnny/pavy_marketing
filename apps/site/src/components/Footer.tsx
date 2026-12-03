@@ -24,7 +24,7 @@ export default function Footer() {
                         <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-indigo-500 italic">{t('footer.links.company')}</span>
                         <a href="#" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.about')}</a>
                         <a href="#" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.changelog')}</a>
-                        <a href="#" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.contact')}</a>
+                        <a href="mailto:axiomni.official@gmail.com" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.contact')}</a>
                     </div>
                     <div className="flex flex-col gap-6">
                         <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-indigo-500 italic">{t('footer.links.legal')}</span>
