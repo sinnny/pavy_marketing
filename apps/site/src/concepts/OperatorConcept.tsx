@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import { SampleWidget } from "../components/concepts/SampleWidget";
 import { initialSignal } from "../components/concepts/sample-topics";
@@ -14,7 +14,12 @@ export function OperatorConcept() {
   );
   const committed = useRef(signal);
   const [chatTopic, setChatTopic] = useState(signal);
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatView, setChatView] = useState<"inline" | "popup" | "closed">(
+    "inline",
+  );
+  const panel = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const returnView = useRef<"inline" | "closed">("inline");
   const [session, setSession] = useState(0);
   const [crmOpen, setCrmOpen] = useState(false);
   const reopen = useRef<HTMLButtonElement>(null);
@@ -24,22 +29,57 @@ export function OperatorConcept() {
     committed.current = next;
     setSignal(next);
     setChatTopic(next);
-    setChatOpen(true);
+    setSession((value) => value + 1);
+    setChatView((view) => (view === "closed" ? "inline" : view));
   }, []);
+
+  function openPopup(button: HTMLButtonElement) {
+    opener.current = button;
+    returnView.current = chatView === "closed" ? "closed" : "inline";
+    setChatView("popup");
+  }
+
+  function closeChat() {
+    if (chatView === "popup") {
+      setChatView(returnView.current);
+    } else {
+      opener.current = null;
+      setChatView("closed");
+    }
+  }
+
+  useLayoutEffect(() => {
+    const dialog = panel.current!;
+    if (chatView === "popup") {
+      const previousOverflow = document.body.style.overflow;
+      if (dialog.open) dialog.close();
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = previousOverflow;
+        dialog.close();
+      };
+    }
+    // Showing the same frame inline must not move focus away from the hero.
+    dialog.open = chatView === "inline";
+    const target = opener.current?.isConnected ? opener.current : null;
+    if (target || chatView === "closed") {
+      (target ?? reopen.current)?.focus({ preventScroll: true });
+      opener.current = null;
+    }
+  }, [chatView]);
   return (
     <main id="story" className="observatory">
       <ArchiveReader
         topic={signal}
         onCommit={choose}
-        onConsult={(next) => {
-          setChatOpen(true);
-          if (chatTopic !== next) {
-            setChatTopic(next);
-            setSession((value) => value + 1);
-          }
+        onConsult={(next, button) => {
+          choose(next);
+          if (button) openPopup(button);
+          else setChatView("inline");
         }}
       >
-        {(openMap) => (
+        {(openMap, followReview) => (
           <section
             id="consultation"
             tabIndex={0}
@@ -89,28 +129,47 @@ export function OperatorConcept() {
                 </small>
               </div>
               <div className="inline-consultation">
-                {chatOpen ? (
+                <dialog
+                  ref={panel}
+                  id="operator-chat"
+                  className="operator-chat-window"
+                  aria-label="오후 스튜디오 Pavy 챗봇 · 샘플 상담"
+                  onCancel={(event) => {
+                    event.preventDefault();
+                    closeChat();
+                  }}
+                  onClick={(event) => {
+                    if (
+                      chatView === "popup" &&
+                      event.target === event.currentTarget
+                    )
+                      closeChat();
+                  }}
+                >
                   <SampleWidget
-                    key={signal + session}
+                    key={session}
                     topic={signal}
                     quoteReview
-                    onTopicChange={setChatTopic}
-                    onClose={() => {
-                      setChatOpen(false);
-                      requestAnimationFrame(() =>
-                        reopen.current?.focus({ preventScroll: true }),
-                      );
+                    onTopicChange={(next) => {
+                      if (next === committed.current) return;
+                      committed.current = next;
+                      setChatTopic(next);
+                      followReview(next);
                     }}
+                    onClose={closeChat}
                   />
-                ) : (
+                </dialog>
+                {chatView === "closed" && (
                   <button
                     ref={reopen}
                     type="button"
-                    className="question-button"
-                    onClick={() => setChatOpen(true)}
+                    className="question-button chat-reopen"
+                    aria-haspopup="dialog"
+                    aria-controls="operator-chat"
+                    onClick={(event) => openPopup(event.currentTarget)}
                   >
-                    <MessageCircle size={18} aria-hidden="true" />
-                    샘플 상담 다시 열기
+                    <MessageCircle size={18} aria-hidden="true" /> 샘플 상담
+                    다시 열기
                   </button>
                 )}
               </div>
@@ -136,7 +195,7 @@ export function OperatorConcept() {
         )}
       </ArchiveReader>
       <footer className="obs-footer">
-        <ViewLink signal={signal} />
+        <ViewLink signal={chatTopic} />
       </footer>
       {crmOpen && (
         <Modal

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import {
   ArrowDown,
+  ArrowUpRight,
   ArrowLeftRight,
   LockKeyhole,
   ChevronDown,
@@ -29,8 +30,11 @@ const names: Record<LinenSignal, string> = {
 interface ReaderProps {
   topic: LinenSignal;
   onCommit: (topic: LinenSignal) => void;
-  onConsult: (topic: LinenSignal) => void;
-  children: (openMap: (topic: LinenSignal) => void) => ReactNode;
+  onConsult: (topic: LinenSignal, launcher?: HTMLButtonElement) => void;
+  children: (
+    openMap: (topic: LinenSignal) => void,
+    followReview: (topic: LinenSignal) => void,
+  ) => ReactNode;
 }
 
 export function ArchiveReader({
@@ -62,9 +66,13 @@ export function ArchiveReader({
     repaint.current();
   }
 
-  function pin(next = active.current) {
+  function followReview(next: LinenSignal) {
     select(topics.indexOf(next));
     setPinned(true);
+  }
+
+  function pin(next = active.current) {
+    followReview(next);
     onCommit(next);
   }
 
@@ -149,7 +157,21 @@ export function ArchiveReader({
             <span>
               <MessageCircle size={15} aria-hidden="true" /> 구매자 · Pavy 챗봇
             </span>
-            <h1 id="operator-title">{evidence.question}</h1>
+            <h1 id="operator-title">
+              <button
+                type="button"
+                className="question-launch"
+                aria-haspopup="dialog"
+                aria-controls="operator-chat"
+                onClick={(event) => {
+                  pin();
+                  onConsult(active.current, event.currentTarget);
+                }}
+              >
+                {evidence.question}
+                <ArrowUpRight size={22} aria-hidden="true" />
+              </button>
+            </h1>
           </header>
           <div
             className="drum-control"
@@ -285,7 +307,7 @@ export function ArchiveReader({
           </span>
         </div>
       </section>
-      {children(setMapTopic)}
+      {children(setMapTopic, followReview)}
       {mapTopic && (
         <Modal title="제품 리뷰 지도" onClose={() => setMapTopic(null)}>
           <div className="crm-bar">

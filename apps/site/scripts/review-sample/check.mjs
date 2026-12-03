@@ -82,7 +82,7 @@ try {
       .getByRole("button", { name: /주제 목록 보기/ });
     await mapLegend.focus();
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    await page.locator("dialog:modal").waitFor({ state: "hidden" });
     assert.equal(
       await mapOpener.evaluate((el) => el === document.activeElement),
       true,
@@ -111,7 +111,7 @@ try {
     const crm = page.frameLocator('iframe[title*="개선 기록"]');
     await crm.getByRole("button", { name: "개선 기록 열기" }).click();
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    await page.locator("dialog:modal").waitFor({ state: "hidden" });
     assert.equal(
       await opener.evaluate((button) => button === document.activeElement),
       true,
@@ -119,6 +119,16 @@ try {
     await page.goto(
       new URL("/concepts/?view=buyer&signal=color", baseUrl).href,
     );
+    await page
+      .getByRole("button", { name: entry.question, exact: true })
+      .click();
+    const buyerBounds = await page.locator(".widget-slot iframe").boundingBox();
+    assert.ok(Math.abs(buyerBounds.height / buyerBounds.width - 5 / 3) < 0.02);
+    await page
+      .frameLocator(".widget-slot iframe")
+      .getByRole("button", { name: /닫기/ })
+      .first()
+      .click();
     const source = page.getByRole("link", { name: new RegExp(entry.reviewId) });
     await source.focus();
     await page.keyboard.press("Enter");
@@ -141,6 +151,55 @@ try {
   });
   await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
   const drum = page.getByRole("slider", { name: "리뷰 주제 탐색" });
+  const launcher = page.getByRole("button", {
+    name: signals.fit.question,
+    exact: true,
+  });
+  await launcher.click();
+  const popup = page.locator(".operator-chat-window:modal");
+  await popup.waitFor();
+  const chat = page.frameLocator(".operator-chat-window iframe");
+  await chat.getByRole("button", { name: signals.color.question }).click();
+  await chat.getByText(signals.color.quote, { exact: true }).waitFor();
+  const bounds = await popup.boundingBox();
+  assert.ok(Math.abs(bounds.height / bounds.width - 5 / 3) < 0.02);
+  await page.keyboard.press("Escape");
+  await popup.waitFor({ state: "hidden" });
+  const colorLauncher = page.getByRole("button", {
+    name: signals.color.question,
+    exact: true,
+  });
+  assert.equal(
+    await colorLauncher.evaluate((el) => el === document.activeElement),
+    true,
+  );
+  assert.equal(
+    await chat.locator("blockquote p").count(),
+    2,
+    "Closing keeps the conversation",
+  );
+  await colorLauncher.click();
+  assert.equal(
+    await chat.locator("blockquote p").count(),
+    2,
+    "Reopening keeps both answers",
+  );
+  const input = chat.getByRole("textbox");
+  await input.fill(signals.delivery.question);
+  await input.press("Enter");
+  await chat.getByText(signals.delivery.quote, { exact: true }).waitFor();
+  await page.mouse.click(2, 2);
+  await popup.waitFor({ state: "hidden" });
+  assert.equal(
+    await drum.getAttribute("aria-valuetext"),
+    signals.delivery.label,
+  );
+  const docked = await page
+    .locator(".inline-consultation iframe")
+    .boundingBox();
+  assert.ok(Math.abs(docked.height / docked.width - 5 / 3) < 0.02);
+  await page.reload();
+  await drum.waitFor();
   const area = await drum.boundingBox();
   const x = area.x + area.width * 0.31;
   const y = area.y + area.height / 2;

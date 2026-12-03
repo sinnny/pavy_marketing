@@ -27,6 +27,17 @@ html[data-view="operator"], [data-view="operator"] .mast { background: #0b0c0e; 
 }
 .archive-head > span svg { color: var(--accent); }
 .archive-head h1 { font-size: clamp(30px,3.5vw,56px); letter-spacing: -.076em; line-height: 1.18; font-weight: 530; margin: 9px 0 0 -.045em; }
+.archive-head .question-launch {
+  display: inline-flex; align-items: baseline; gap: .22em; max-width: 100%; min-height: 44px;
+  pointer-events: auto; text-align: start; letter-spacing: inherit;
+}
+.question-launch > svg {
+  flex: none; align-self: center; width: .7em; height: .7em; padding: .09em;
+  color: var(--accent); border: 1px solid #6a5f82; border-radius: 50%;
+}
+.question-launch:hover > svg, .question-launch:focus-visible > svg {
+  background: #332c45; border-color: var(--accent);
+}
 .drum-control {
   position: absolute; top: 18%; bottom: 14%; left: 0; right: 0;
   pointer-events: auto; cursor: ew-resize; touch-action: pan-y pinch-zoom;
@@ -96,10 +107,35 @@ html[data-view="operator"], [data-view="operator"] .mast { background: #0b0c0e; 
 .obs-source, .obs-reference { font-size: 12px; color: var(--muted); }
 .obs-source { margin: 20px 0 6px; }
 .obs-reference { display: flex; gap: 8px; align-items: center; }
-.observatory .inline-consultation {
-  opacity: var(--chat-ink,1); position: relative; width: 100%; min-height: 340px; height: clamp(380px,58svh,552px);
-  background: #18171d; border: 1px solid #393641; border-radius: 17px;
-  box-shadow: 0 12px 65px #121018; grid-column: 2; grid-row: 1 / span 2;
+.inline-consultation {
+  position: relative; width: min(100%, var(--chat-width)); aspect-ratio: var(--chat-ratio);
+  align-self: center; justify-self: end; grid-column: 2; grid-row: 1 / span 2;
+  display: grid; place-items: center; opacity: var(--chat-ink,1);
+}
+.operator-chat-window {
+  padding: 0; border: 1px solid #4a4356; border-radius: 17px; overflow: hidden;
+  background: #191821; color: var(--text); max-width: none; max-height: none;
+}
+.operator-chat-window[open]:not(:modal) {
+  position: absolute; inset: 0; margin: 0; width: 100%; height: 100%;
+}
+.operator-chat-window:modal {
+  position: fixed; inset: auto max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) auto;
+  width: min(var(--chat-width), calc(100% - 28px)); height: auto; aspect-ratio: var(--chat-ratio);
+  margin: 0; box-shadow: 0 24px 85px #0007; transform-origin: bottom right;
+}
+.operator-chat-window::backdrop { background: rgb(7 7 12 / 52%); }
+.chat-reopen {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px;
+  padding: 0 18px; border: 1px solid #615972; border-radius: 99px; background: #25212f; color: #f2edf9;
+}
+.chat-reopen:hover { background: #383044; }
+@media (prefers-reduced-motion: no-preference) {
+  .operator-chat-window:modal { animation: chat-unfold 230ms cubic-bezier(.2,.75,.22,1); }
+  @keyframes chat-unfold {
+    from { opacity: .22; transform: translateY(12px) scale(.945); }
+    to { opacity: 1; transform: none; }
+  }
 }
 .obs-actions { grid-column: 1; display: flex; gap: 16px; align-self: start; }
 .obs-actions button { color: #c6badb; }
@@ -125,7 +161,14 @@ html[data-view="operator"], [data-view="operator"] .mast { background: #0b0c0e; 
   .obs-source, .obs-reference { font-size: 10px; margin: 0; }
   .obs-reference { justify-self: end; gap: 4px; }
   .obs-actions { justify-content: space-between; align-self: stretch; gap: 8px; }
-  .observatory .inline-consultation { height: clamp(372px,62svh,525px); }
+  .inline-consultation { align-self: center; }
+  .operator-chat-window:modal { inset: 0; margin: auto; transform-origin: center bottom; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .operator-chat-window:modal {
+    --chat-width: min(320px, calc(75dvh - 14px));
+    inset: 0; margin: auto; transform-origin: center bottom;
+  }
 }
 @media (max-width: 500px) {
   .archive-guide { bottom: 4%; }

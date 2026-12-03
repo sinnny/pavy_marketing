@@ -186,7 +186,7 @@
 .buyer-consult {
   position: relative;
   inset: auto;
-  width: min(400px, 100%);
+  width: min(var(--chat-width), 100%);
   margin: auto;
   padding: 0;
   color: var(--ink);
@@ -201,7 +201,7 @@
   outline: 0;
 }
 .widget-slot {
-  height: clamp(345px, 51svh, 490px);
+  aspect-ratio: var(--chat-ratio);
 }
 @keyframes resolve-window {
   from {
@@ -387,9 +387,6 @@
   }
   .buyer-consult {
     margin-block: 14px;
-  }
-  .widget-slot {
-    height: min(490px, 68svh);
   }
   .evidence-page blockquote {
     margin: 24px 0;

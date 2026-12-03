@@ -16,6 +16,8 @@
   --paper: #f7f6f3;
   --side: clamp(24px, 6vw, 120px);
   --rule: #ceccd5;
+  --chat-ratio: 3 / 5;
+  --chat-width: min(384px, calc(60dvh - 40px));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 * {
@@ -257,16 +259,11 @@ html[data-view="operator"] {
 .trace-link {
   color: #c5bcff;
 }
-.inline-consultation {
-  height: min(550px, 79svh);
-  min-height: 390px;
-  overflow: hidden;
-  border: 1px solid #c9c5d4;
-  border-radius: 18px;
-  background: #faf9fb;
-  box-shadow: 0 18px 50px #24203216;
-  display: grid;
-  place-items: center;
+@media (orientation: landscape) and (max-height: 480px) {
+  :root {
+    --chat-ratio: 3 / 4;
+    --chat-width: min(320px, calc(75dvh - 46px));
+  }
 }
 @media (max-width: 650px) {
   :root {
@@ -291,10 +288,6 @@ html[data-view="operator"] {
   }
   .sample-label {
     font-size: 11px;
-  }
-  .inline-consultation {
-    height: min(530px, 78svh);
-    min-height: 400px;
   }
 }
 @media (max-width: 355px) {

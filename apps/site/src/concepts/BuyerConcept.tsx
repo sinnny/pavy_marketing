@@ -26,9 +26,8 @@ export function BuyerConcept() {
     setConsulting(true);
     requestAnimationFrame(() => {
       panel.current?.focus({ preventScroll: true });
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        panel.current?.scrollIntoView({ block: "center" });
-      }
+      const compact = window.matchMedia("(max-width: 800px)").matches;
+      panel.current?.scrollIntoView({ block: compact ? "center" : "nearest" });
     });
   }
 

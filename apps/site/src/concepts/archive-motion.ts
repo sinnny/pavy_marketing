@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { ArchiveDrumHandle } from "./ArchiveDrum";
 import type { LinenSignal } from "./ReviewMapSample";
+import records from "./linen-signals.json" with { type: "json" };
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -26,6 +27,7 @@ export function useArchiveMotion(
     const sheet = scene.current!;
     const hero = sheet.querySelector<HTMLElement>(".archive-hero")!;
     const chat = region.querySelector<HTMLElement>(".inline-consultation")!;
+    const panel = chat.querySelector<HTMLDialogElement>("dialog")!;
     const art = sheet.querySelector<HTMLElement>(".drum-control")!;
     const flyingQuote = sheet.querySelector<HTMLElement>(".travel-quote")!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -88,7 +90,8 @@ export function useArchiveMotion(
       const quoteOpacity = phase(p, 0.256, 0.343) * (1 - phase(p, 0.865, 0.93));
       flyingQuote.style.opacity = String(quoteOpacity);
       hero.inert = animated && p >= 0.27;
-      chat.inert = animated && p < 0.75;
+      const popup = panel.matches(":modal");
+      chat.inert = !popup && animated && p < 0.75;
       region.dataset.reading = String(hero.inert);
       region.style.setProperty(
         "--source-ink",
@@ -106,17 +109,21 @@ export function useArchiveMotion(
       const iframe = region.querySelector<HTMLIFrameElement>(
         ".inline-consultation iframe",
       );
+      const quotes =
+        iframe?.contentDocument?.querySelectorAll<HTMLElement>("blockquote p");
       const nativeQuote =
-        iframe?.contentDocument?.querySelector<HTMLElement>("blockquote p") ??
-        null;
+        Array.from(quotes ?? [])
+          .reverse()
+          .find(
+            (el) => el.textContent?.trim() === records[active.current].quote,
+          ) ?? null;
       if (sourceParagraph && sourceParagraph !== nativeQuote)
         sourceParagraph.style.removeProperty("opacity");
       sourceParagraph = nativeQuote;
       if (nativeQuote)
-        nativeQuote.style.opacity = animated
-          ? String(phase(p, 0.865, 0.93))
-          : "1";
-      if (!quoteOpacity) return;
+        nativeQuote.style.opacity =
+          animated && !popup ? String(phase(p, 0.865, 0.93)) : "1";
+      if (popup || !quoteOpacity) return;
       const bounds = sheet.getBoundingClientRect();
       const surface = art.getBoundingClientRect();
       const startX = surface.left + surface.width / 2;
@@ -154,6 +161,8 @@ export function useArchiveMotion(
     sync();
     const observer = new ResizeObserver(requestSync);
     observer.observe(region);
+    const dialogState = new MutationObserver(requestSync);
+    dialogState.observe(panel, { attributes: true, attributeFilter: ["open"] });
     region.addEventListener("load", requestSync, true);
     window.addEventListener("scroll", requestSync, { passive: true });
     window.addEventListener("resize", requestSync);
@@ -164,6 +173,7 @@ export function useArchiveMotion(
       cancelAnimationFrame(frame);
       cancelAnimationFrame(scrollFrame);
       observer.disconnect();
+      dialogState.disconnect();
       region.removeEventListener("load", requestSync, true);
       window.removeEventListener("scroll", requestSync);
       window.removeEventListener("resize", requestSync);
