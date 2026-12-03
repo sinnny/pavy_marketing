@@ -98,12 +98,13 @@ export default function Header() {
                     <div className="hidden sm:block">
                         <LanguageSwitcher />
                     </div>
-                    <button
+                    <a
+                        href={getSignupUrl()}
                         onClick={() => handleCTAClick('Login')}
                         className="hidden lg:block text-[13px] uppercase tracking-[0.2em] font-bold text-slate-500 hover:text-brand-primary transition-colors"
                     >
                         {t('header.cta.login')}
-                    </button>
+                    </a>
                     <a
                         href={getSignupUrl()}
                         onClick={() => handleCTAClick('Get Started')}
@@ -243,15 +244,13 @@ function MobileDrawer({
 
                         {/* Drawer footer — CTAs */}
                         <div className="border-t border-slate-100 px-6 py-5 space-y-3 bg-slate-50/50">
-                            <button
-                                onClick={() => {
-                                    onCTAClick('Login');
-                                    onClose();
-                                }}
+                            <a
+                                href={getSignupUrl()}
+                                onClick={() => onCTAClick('Login')}
                                 className="block w-full text-center text-[13px] uppercase tracking-[0.2em] font-bold text-slate-600 hover:text-brand-primary transition-colors py-2"
                             >
                                 {t('header.cta.login')}
-                            </button>
+                            </a>
                             <a
                                 href={getSignupUrl()}
                                 onClick={() => onCTAClick('Get Started')}

@@ -55,12 +55,12 @@ export function initGA4(measurementId: string): void {
 }
 
 /**
- * Updates consent state when user accepts analytics cookies.
+ * Applies the current analytics cookie preference.
  */
-export function grantAnalyticsConsent(): void {
+export function setAnalyticsConsent(allowed: boolean): void {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('consent', 'update', {
-    analytics_storage: 'granted',
+    analytics_storage: allowed ? 'granted' : 'denied',
   });
 }
 

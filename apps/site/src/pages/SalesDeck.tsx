@@ -606,7 +606,8 @@ export default function SalesDeck() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight" || e.key === "Space") {
+      if (e.key === "ArrowRight" || (e.key === " " && e.target === document.body)) {
+        e.preventDefault();
         setCurrentSlide((p) => Math.min(slides.length - 1, p + 1));
       } else if (e.key === "ArrowLeft") {
         setCurrentSlide((p) => Math.max(0, p - 1));

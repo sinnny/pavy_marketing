@@ -661,8 +661,9 @@
     },
     "pricing": {
       "hero": {
-        "title": "Simple, transparent pricing",
-        "subtitle": "Choose the perfect plan for your business."
+        "title": "Plans and pricing",
+        "subtitle": "For current prices, included usage and overage rates, sign in and open Billing in your workspace. Contact Sales for Business pricing.",
+        "viewBilling": "View workspace billing"
       },
       "toggle": {
         "monthly": "Monthly",

@@ -6,7 +6,7 @@ import ProductDashboard from "./pages/ProductDashboard";
 import UserGuide from "./pages/UserGuide";
 import { detectLanguage } from "./hooks/useLocale";
 import CookieBanner from "./components/legal/CookieBanner";
-import { initGA4, grantAnalyticsConsent } from "./lib/analytics";
+import { initGA4, setAnalyticsConsent } from "./lib/analytics";
 import { captureUTMParams } from "./lib/utm";
 import { usePageTracking } from "./hooks/use-page-tracking";
 import { useCookieConsent } from "./hooks/use-cookie-consent";
@@ -73,9 +73,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (consent?.analytics) {
-      grantAnalyticsConsent();
-    }
+    setAnalyticsConsent(consent?.analytics === true);
   }, [consent?.analytics]);
 
   return (

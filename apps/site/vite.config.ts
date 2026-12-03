@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import { readFile, readdir } from 'node:fs/promises';
+import { BlockList } from 'node:net';
 import mdx from '@mdx-js/rollup';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -22,11 +23,11 @@ type HastNode = {
   children?: HastNode[];
 };
 function rehypeAutoSlug() {
-  const slugify = (text: string) =>
+  const slugify = (text: string, excluded: RegExp) =>
     text
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(excluded, '')
       .replace(/\s+/g, '-')
       .replace(/-+/g, '-')
       .replace(/^-|-$/g, '');
@@ -44,7 +45,9 @@ function rehypeAutoSlug() {
         /^h[2-4]$/.test(node.tagName)
       ) {
         const existing = (node.properties?.id as string | undefined) ?? '';
-        let id = existing || slugify(toText(node));
+        const text = toText(node);
+        // Keep previously published fragments for headings containing Latin text or digits.
+        let id = existing || slugify(text, /[^a-z0-9\s-]/g) || slugify(text, /[^\p{L}\p{N}\p{M}\s-]/gu);
         if (id) {
           let n = 2;
           const base = id;
@@ -121,6 +124,28 @@ function blogReadingTimesPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    {
+      name: 'production-signup-destination',
+      apply: 'build',
+      configResolved({ env, mode }) {
+        if (mode === 'development') return;
+        const value = env.VITE_ADMIN_SIGNUP_URL;
+        const url = value && URL.canParse(value) ? new URL(value) : null;
+        const host = url?.hostname.replace(/\.$/, '') ?? '';
+        const local = new BlockList();
+        local.addSubnet('127.0.0.0', 8);
+        local.addAddress('0.0.0.0');
+        local.addAddress('::', 'ipv6');
+        local.addAddress('::1', 'ipv6');
+        const localIp = host.startsWith('[')
+          ? local.check(host.slice(1, -1), 'ipv6')
+          : local.check(host);
+        if (url?.protocol !== 'https:' || url.username || url.password ||
+            host === 'localhost' || host.endsWith('.localhost') || localIp) {
+          throw new Error('Set VITE_ADMIN_SIGNUP_URL to the public HTTPS admin signup URL for this release.');
+        }
+      },
+    },
     blogReadingTimesPlugin(),
     mdx({
       providerImportSource: '@mdx-js/react',

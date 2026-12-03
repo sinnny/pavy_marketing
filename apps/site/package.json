@@ -11,6 +11,7 @@
     "generate-rss": "node --experimental-strip-types scripts/generate-rss.ts",
     "generate-webp": "node --experimental-strip-types scripts/generate-webp.ts",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
