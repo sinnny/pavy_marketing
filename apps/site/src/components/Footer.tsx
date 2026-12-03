@@ -22,7 +22,6 @@ export default function Footer() {
                     </div>
                     <div className="flex flex-col gap-6">
                         <span className="text-[10px] uppercase tracking-[0.3em] font-bold text-indigo-500 italic">{t('footer.links.company')}</span>
-                        <a href="#" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.about')}</a>
                         <a href="#" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.changelog')}</a>
                         <a href="mailto:axiomni.official@gmail.com" className="text-slate-500 hover:text-brand-primary transition-colors font-medium">{t('footer.links.contact')}</a>
                     </div>
@@ -40,7 +39,6 @@ export default function Footer() {
                     <div>&copy; {new Date().getFullYear()} {t('footer.copyright')}</div>
                     <div className="flex gap-10">
                         <a href="#" className="hover:text-slate-600 transition-colors">{t('footer.social.twitter')}</a>
-                        <a href="#" className="hover:text-slate-600 transition-colors">{t('footer.social.github')}</a>
                         <a href="#" className="hover:text-slate-600 transition-colors">{t('footer.social.linkedin')}</a>
                     </div>
                 </div>
