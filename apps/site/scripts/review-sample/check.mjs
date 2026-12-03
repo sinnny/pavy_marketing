@@ -1,0 +1,77 @@
+// Run against the local concept server, with the product checkout providing Playwright.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const [frontend, baseUrl] = process.argv.slice(2);
+const require = createRequire(
+  path.resolve(frontend, "apps/admin/package.json"),
+);
+const { chromium } = require("@playwright/test");
+const browser = await chromium.launch();
+try {
+  for (const width of [680, 320]) {
+    const touch = width === 320;
+    const page = await browser.newPage({
+      viewport: { width, height: 700 },
+      hasTouch: touch,
+      reducedMotion: "reduce",
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(new URL("/samples/reviews/map.html", baseUrl).href);
+    await page.getByRole("img", { name: /리뷰 지도/ }).waitFor();
+    await page.evaluate(() => {
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "pavy-sample-pick")
+          document.body.dataset.picked = event.data.signal;
+      });
+    });
+    const legend = page.getByRole("button", { name: /주제 목록 보기/ });
+    if (touch) await legend.tap();
+    else {
+      await legend.focus();
+      await page.keyboard.press("Enter");
+    }
+    const color = page
+      .getByRole("button", { name: /색감이 화면과 달라요/ })
+      .last();
+    if (touch) await color.tap();
+    else {
+      await color.focus();
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForFunction(() => document.body.dataset.picked === "color");
+    assert.equal(
+      await page
+        .getByRole("button", { name: /회전 정지|자동 회전 일시정지/ })
+        .count(),
+      0,
+    );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+
+    await page.goto(new URL("/samples/reviews/crm.html", baseUrl).href);
+    await page.getByRole("button", { name: "개선 기록 열기" }).click();
+    await page.getByText("아직 기록한 개선이 없어요").waitFor();
+    await page.getByRole("button", { name: "사용 현황" }).click();
+    await page.getByText("인사이트 열람", { exact: true }).waitFor();
+    assert.equal(await page.getByRole("alert").count(), 0);
+    await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
+    const opener = page.getByRole("button", { name: "스마트 CRM 개선 기록 보기" });
+    await opener.click();
+    const crm = page.frameLocator('iframe[title*="개선 기록"]');
+    await crm.getByRole("button", { name: "개선 기록 열기" }).click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await opener.evaluate(button => button === document.activeElement), true);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  console.log("Official map and read-only CRM passed at 680px and 320px.");
+} finally {
+  await browser.close();
+}

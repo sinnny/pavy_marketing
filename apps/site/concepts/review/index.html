@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Pavy.ai · 두 시안 비교</title>
+  <link rel="icon" href="/pavy.ai-favicon.svg">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #252330; background: #f8f7f5; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+    main { width: min(1440px, 100%); padding: clamp(28px, 5vw, 84px); margin: auto; }
+    header { border-bottom: 1px solid #ccc8d2; padding-bottom: 22px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(25px, 3vw, 44px); letter-spacing: -.055em; }
+    header p, footer { font-size: 13px; color: #625e6b; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(22px, 3vw, 50px); }
+    section { padding: 30px 0; }
+    h2 { font-size: clamp(21px, 2vw, 32px); letter-spacing: -.045em; }
+    h2 span { font: italic 1.3em Georgia, serif; color: #5545a5; margin-right: 8px; }
+    video { width: 100%; aspect-ratio: 16/10; display: block; background: #13141a; border-radius: 6px; margin: 18px 0 7px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: #483c91; text-underline-offset: 4px; font-size: 14px; }
+    a:first-child { font-weight: 700; }
+    a:focus-visible, video:focus-visible { outline: 3px solid #6454cf; outline-offset: 4px; }
+    footer { border-top: 1px solid #ccc8d2; padding-top: 20px; line-height: 1.6; }
+    @media(max-width:760px) { .pair { grid-template-columns: 1fr; gap: 0; } main { padding: 22px; } section { padding: 24px 0 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Pavy.ai 시안 비교</h1><p>오후 스튜디오 · 린넨 오버핏 셔츠</p></header>
+    <div class="pair">
+      <section aria-labelledby="buyer"><h2 id="buyer"><span>A</span> 구매자의 질문</h2>
+        <video controls playsinline preload="metadata" aria-label="구매자의 질문에서 원문 리뷰까지, 소리 없는 시연" poster="/concepts/review/buyer-poster.webp" src="/concepts/review/buyer.mp4"></video>
+        <nav aria-label="시안 A"><a href="../?view=buyer">직접 체험하기 ↗</a><a href="/concepts/review/buyer-desktop.webp">데스크톱 화면</a><a href="/concepts/review/buyer-mobile.webp">모바일 화면</a></nav>
+      </section>
+      <section aria-labelledby="operator"><h2 id="operator"><span>B</span> 운영자의 발견</h2>
+        <video controls playsinline preload="metadata" aria-label="리뷰 지도에서 구매 전 상담까지, 소리 없는 시연" poster="/concepts/review/operator-poster.webp" src="/concepts/review/operator.mp4"></video>
+        <nav aria-label="시안 B"><a href="../?view=operator">직접 체험하기 ↗</a><a href="/concepts/review/operator-desktop.webp">데스크톱 화면</a><a href="/concepts/review/operator-mobile.webp">모바일 화면</a></nav>
+      </section>
+    </div>
+    <footer>공식 Pavy 상담창과 스마트 CRM을 샘플 데이터로 체험합니다.</footer>
+  </main>
+</body>
+</html>

@@ -151,6 +151,11 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
+      input: {
+        site: resolve(__dirname, 'index.html'),
+        concepts: resolve(__dirname, 'concepts/index.html'),
+        conceptReview: resolve(__dirname, 'concepts/review/index.html'),
+      },
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom', 'react-helmet-async'],
