@@ -62,6 +62,32 @@ try {
     await page.getByText("인사이트 열람", { exact: true }).waitFor();
     assert.equal(await page.getByRole("alert").count(), 0);
     await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
+    const drum = page.getByRole("slider", { name: "리뷰 주제 탐색" });
+    await drum.focus();
+    await page.keyboard.press("End");
+    assert.equal(
+      await drum.getAttribute("aria-valuetext"),
+      signals.packaging.label,
+    );
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "원문 고정 해제" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("button", { name: "원문 고정 해제" })
+      .waitFor({ state: "detached" });
+    const mapOpener = page.getByRole("button", { name: "제품 리뷰 지도" });
+    await mapOpener.click();
+    const mapLegend = page
+      .frameLocator('iframe[title*="리뷰 지도"]')
+      .getByRole("button", { name: /주제 목록 보기/ });
+    await mapLegend.focus();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(
+      await mapOpener.evaluate((el) => el === document.activeElement),
+      true,
+    );
+
     const entry = signals.color;
     const colourTopic = page.getByRole("button", {
       name: new RegExp(entry.label),
@@ -108,7 +134,49 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log("Official map and read-only CRM passed at 680px and 320px.");
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
+  const drum = page.getByRole("slider", { name: "리뷰 주제 탐색" });
+  const area = await drum.boundingBox();
+  const x = area.x + area.width * 0.31;
+  const y = area.y + area.height / 2;
+  await page.mouse.move(x, y);
+  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
+  await page.mouse.click(x, y);
+  await page.mouse.move(area.x + area.width * 0.84, y);
+  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
+  await page.evaluate(() => {
+    const region = document.querySelector(".archive-travel");
+    const sheet = document.querySelector(".archive-scene");
+    window.scrollBy({
+      top:
+        region.getBoundingClientRect().top +
+        (region.offsetHeight - sheet.offsetHeight) / 2,
+      behavior: "instant",
+    });
+  });
+  await page.waitForFunction(() => {
+    const unread = parseFloat(
+      document
+        .querySelector(".archive-scene")
+        .style.getPropertyValue("--unread"),
+    );
+    return unread > 10 && unread < 85;
+  });
+  assert.ok(
+    (await page.locator(".archive-exposure q").innerText()).includes(
+      signals.color.quote,
+    ),
+  );
+  await page
+    .frameLocator(".inline-consultation iframe")
+    .getByText(signals.color.question, { exact: true })
+    .waitFor();
+  console.log(
+    "Review archive, official map, consultation and CRM passed at 1440px, 680px and 320px.",
+  );
 } finally {
   await browser.close();
 }

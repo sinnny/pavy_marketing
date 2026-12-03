@@ -20,14 +20,12 @@ await i18next.use(initReactI18next).init({
 });
 const root = document.getElementById("root");
 const crm = location.pathname.endsWith("/crm.html");
-if (crm) {
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !event.defaultPrevented) {
-      event.preventDefault();
-      parent.postMessage({ type: "pavy-sample/close" }, location.origin);
-    }
-  });
-}
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !event.defaultPrevented && parent !== window) {
+    event.preventDefault();
+    parent.postMessage({ type: "pavy-sample/close" }, location.origin);
+  }
+});
 const Component = crm
   ? (await import("./crm.jsx")).CrmSample
   : (await import("./map.jsx")).MapSample;

@@ -6,6 +6,7 @@ export type LinenSignal = keyof typeof signals;
 interface MapSampleProps {
   selected?: LinenSignal | null;
   onSelect: (signal: LinenSignal) => void;
+  onClose?: () => void;
 }
 
 function ProductFrame({
