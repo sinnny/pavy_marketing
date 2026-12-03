@@ -6,8 +6,7 @@ export function getOrganizationSchema() {
     "@type": "Organization",
     "name": "Pavy.ai",
     "url": BASE_URL,
-    "logo": `${BASE_URL}/pavy.ai-logo.svg`,
-    "sameAs": ["https://twitter.com/pavyai", "https://linkedin.com/company/pavyai"]
+    "logo": `${BASE_URL}/pavy.ai-logo.svg`
   };
 }
 
