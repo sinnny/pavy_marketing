@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import {
   ArrowDown,
   ArrowLeftRight,
-  ArrowUpRight,
   LockKeyhole,
-  ScanLine,
+  ChevronDown,
+  MessageCircle,
   X,
 } from "lucide-react";
-import { ArchiveDrum, type ArchiveDrumHandle } from "./ArchiveDrum";
+import { ArchiveDrum } from "./ArchiveDrum";
+import { clamp, useArchiveMotion } from "./archive-motion";
 import { ReviewMapSample, type LinenSignal } from "./ReviewMapSample";
 import { Modal, SampleLabel } from "./ConceptParts";
 import records from "./linen-signals.json" with { type: "json" };
@@ -24,28 +25,33 @@ const names: Record<LinenSignal, string> = {
   shrink: "세탁",
   packaging: "포장",
 };
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 
 interface ReaderProps {
   topic: LinenSignal;
   onCommit: (topic: LinenSignal) => void;
   onConsult: (topic: LinenSignal) => void;
+  children: (openMap: (topic: LinenSignal) => void) => ReactNode;
 }
 
-export function ArchiveReader({ topic, onCommit, onConsult }: ReaderProps) {
+export function ArchiveReader({
+  topic,
+  onCommit,
+  onConsult,
+  children,
+}: ReaderProps) {
   const [preview, setPreview] = useState(topic);
   const [pinned, setPinned] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [mapTopic, setMapTopic] = useState<LinenSignal | null>(null);
   const active = useRef(topic);
-  const drum = useRef<ArchiveDrumHandle>(null);
-  const travel = useRef<HTMLDivElement>(null);
-  const scene = useRef<HTMLElement>(null);
+  const { travel, scene, drum, pose, repaint } = useArchiveMotion(
+    topics.indexOf(topic),
+    active,
+    onCommit,
+  );
+  const picker = useRef<HTMLDetailsElement>(null);
   const touchStart = useRef<{ x: number; y: number; index: number } | null>(
     null,
   );
-  const pose = useRef({ position: topics.indexOf(topic), x: 0, y: 0, zoom: 0 });
-  const repaint = useRef<() => void>(() => {});
   const evidence = records[preview];
 
   function select(index: number) {
@@ -63,79 +69,16 @@ export function ArchiveReader({ topic, onCommit, onConsult }: ReaderProps) {
   }
 
   useEffect(() => {
-    const region = travel.current!;
-    const sheet = scene.current!;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const current = { ...pose.current };
-    let frame = 0;
-    let scrollFrame = 0;
-    let previous = 0;
-
-    function paint(now: number) {
-      frame = 0;
-      const mix = motion.matches
-        ? 1
-        : 1 - Math.exp(-clamp(now - previous, 8, 40) / 61);
-      previous = now;
-      let moving = false;
-      for (const key of ["position", "x", "y", "zoom"] as const) {
-        const target =
-          motion.matches && key !== "position" ? 0 : pose.current[key];
-        const gap = target - current[key];
-        current[key] =
-          Math.abs(gap) < 0.002 ? target : current[key] + gap * mix;
-        moving ||= current[key] !== target;
-      }
-      drum.current?.setPose(
-        current.position,
-        current.x,
-        current.y,
-        current.zoom,
-      );
-      if (moving) frame = requestAnimationFrame(paint);
+    function dismiss(event: globalThis.PointerEvent) {
+      if (
+        picker.current?.open &&
+        !picker.current.contains(event.target as Node)
+      )
+        picker.current.open = false;
     }
-    function schedule() {
-      if (frame) return;
-      previous = performance.now() - 16;
-      frame = requestAnimationFrame(paint);
-    }
-    repaint.current = schedule;
-    function scroll() {
-      scrollFrame = 0;
-      const range = region.offsetHeight - sheet.offsetHeight;
-      const top = region.getBoundingClientRect().top;
-      const progress =
-        range > 1 && !motion.matches ? clamp(-top / range, 0, 1) : 0;
-      // The stationary read head uncovers the source as the camera moves into the drum.
-      const reveal = clamp((progress - 0.16) / 0.73, 0, 1);
-      sheet.style.setProperty(
-        "--unread",
-        (100 - reveal * 100).toFixed(2) + "%",
-      );
-      sheet.style.setProperty(
-        "--scan-visible",
-        reveal > 0 && reveal < 1 ? "1" : "0",
-      );
-      pose.current.zoom = progress;
-      schedule();
-      if (top < -12) onCommit(active.current);
-    }
-    function queueScroll() {
-      if (!scrollFrame) scrollFrame = requestAnimationFrame(scroll);
-    }
-    scroll();
-    window.addEventListener("scroll", queueScroll, { passive: true });
-    window.addEventListener("resize", queueScroll);
-    motion.addEventListener("change", queueScroll);
-    return () => {
-      repaint.current = () => {};
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(scrollFrame);
-      window.removeEventListener("scroll", queueScroll);
-      window.removeEventListener("resize", queueScroll);
-      motion.removeEventListener("change", queueScroll);
-    };
-  }, [onCommit]);
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
 
   function move(event: PointerEvent<HTMLDivElement>) {
     if (pinned) return;
@@ -201,68 +144,104 @@ export function ArchiveReader({ topic, onCommit, onConsult }: ReaderProps) {
         className="archive-scene"
         aria-labelledby="operator-title"
       >
-        <div className="archive-interior">
+        <div className="archive-hero">
           <header className="archive-head">
-            <div>
-              <span className="archive-store">
-                오후 스튜디오 <i /> 샘플 리뷰 1,284건
-              </span>
-              <h1 id="operator-title">
-                고객은 왜 망설일까<span>?</span>
-              </h1>
-            </div>
-            <p>
-              구매자는 Pavy 챗봇에 묻고,
-              <br className="wide-break" /> 운영자는 스마트 CRM에서 반복되는
-              주제와 구매 후기를 봅니다.
-            </p>
+            <span>
+              <MessageCircle size={15} aria-hidden="true" /> 구매자 · Pavy 챗봇
+            </span>
+            <h1 id="operator-title">{evidence.question}</h1>
           </header>
-
-          <div className="archive-stage">
-            <div
-              className="drum-control"
-              role="slider"
-              tabIndex={0}
-              aria-label="리뷰 주제 탐색"
-              aria-valuemin={1}
-              aria-valuemax={topics.length}
-              aria-valuenow={topics.indexOf(preview) + 1}
-              aria-valuetext={evidence.label}
-              aria-describedby="archive-help"
-              onKeyDown={keySelect}
-              onPointerMove={move}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                touchStart.current = {
-                  x: event.clientX,
-                  y: event.clientY,
-                  index: topics.indexOf(active.current),
-                };
-                if (event.pointerType === "mouse") move(event);
-              }}
-              onPointerUp={release}
-              onPointerCancel={() => {
-                touchStart.current = null;
-              }}
-              onPointerLeave={() => {
-                pose.current.x = 0;
-                pose.current.y = 0;
-                select(topics.indexOf(active.current));
-              }}
-            >
-              <ArchiveDrum ref={drum} initialPosition={topics.indexOf(topic)} />
-              <div className="archive-exposure" aria-hidden="true">
-                <span>
-                  오후 스튜디오 <i /> 구매자 원문
-                </span>
-                <q>{evidence.quote}</q>
-                <small>
-                  № {evidence.reviewId} <i /> {evidence.options}
-                </small>
-              </div>
-              <div className="archive-scan" aria-hidden="true" />
+          <div
+            className="drum-control"
+            role="slider"
+            tabIndex={0}
+            aria-label="리뷰 주제 탐색"
+            aria-valuemin={1}
+            aria-valuemax={topics.length}
+            aria-valuenow={topics.indexOf(preview) + 1}
+            aria-valuetext={evidence.label}
+            aria-describedby="archive-help"
+            onKeyDown={keySelect}
+            onPointerMove={move}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              touchStart.current = {
+                x: event.clientX,
+                y: event.clientY,
+                index: topics.indexOf(active.current),
+              };
+              if (event.pointerType === "mouse") move(event);
+            }}
+            onPointerUp={release}
+            onPointerCancel={() => {
+              touchStart.current = null;
+            }}
+            onPointerLeave={() => {
+              pose.current.x = 0;
+              pose.current.y = 0;
+              select(topics.indexOf(active.current));
+            }}
+          >
+            <ArchiveDrum ref={drum} initialPosition={topics.indexOf(topic)} />
+          </div>
+          <div className="archive-guide">
+            <div className="archive-index">
+              <span className="archive-owner">운영자 · 스마트 CRM</span>
+              <details
+                ref={picker}
+                className="archive-picker"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
+                  }
+                }}
+                onBlur={(event) => {
+                  if (
+                    event.relatedTarget &&
+                    !event.currentTarget.contains(event.relatedTarget)
+                  )
+                    event.currentTarget.open = false;
+                }}
+              >
+                <summary aria-label="리뷰 주제 선택">
+                  {names[preview]} <span>샘플 후기 {evidence.count}건</span>
+                  <ChevronDown size={13} aria-hidden="true" />
+                </summary>
+                <div className="archive-menu">
+                  <span>오후 스튜디오 · 샘플 리뷰 1,284건</span>
+                  <div
+                    className="obs-topics"
+                    role="group"
+                    aria-label="리뷰 주제"
+                  >
+                    {topics.map((key) => (
+                      <button
+                        type="button"
+                        key={key}
+                        aria-label={
+                          records[key].label +
+                          ", 리뷰 " +
+                          records[key].count +
+                          "건"
+                        }
+                        aria-pressed={preview === key}
+                        onClick={() => {
+                          pin(key);
+                          if (picker.current) {
+                            picker.current.open = false;
+                            picker.current.querySelector("summary")?.focus();
+                          }
+                        }}
+                      >
+                        {names[key]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </details>
             </div>
-            <div className="archive-guide">
+            <div className="archive-gesture">
               {pinned ? (
                 <button
                   className="archive-unlock"
@@ -273,83 +252,58 @@ export function ArchiveReader({ topic, onCommit, onConsult }: ReaderProps) {
                 </button>
               ) : (
                 <span>
-                  <ArrowLeftRight size={14} aria-hidden="true" />
-                  <span className="mouse-hint">좌우로 탐색 · 클릭해 고정</span>
-                  <span className="touch-hint">밀어서 탐색 · 탭해 고정</span>
+                  <ArrowLeftRight size={15} aria-hidden="true" />
+                  <span className="mouse-hint">움직여 탐색</span>
+                  <span className="touch-hint">밀어서 탐색</span>
                 </span>
               )}
-              <button
-                type="button"
-                onClick={() => setMapOpen(true)}
-                aria-haspopup="dialog"
+              <a
+                id="review-to-answer"
+                href="#consultation"
+                aria-label="이 리뷰로 상담하기"
+                onClick={() => {
+                  pin();
+                  onConsult(active.current);
+                  document
+                    .getElementById("consultation")
+                    ?.focus({ preventScroll: true });
+                }}
               >
-                제품 리뷰 지도 <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
+                답변 보기 <ArrowDown size={14} aria-hidden="true" />
+              </a>
             </div>
-            <span className="archive-sr" id="archive-help">
-              좌우 방향키로 주제를 고르고 Enter로 원문을 고정하거나 해제하세요.
-            </span>
           </div>
-          <div className="obs-topics" role="group" aria-label="리뷰 주제 선택">
-            {topics.map((key) => (
-              <button
-                type="button"
-                key={key}
-                aria-label={
-                  records[key].label + ", 리뷰 " + records[key].count + "건"
-                }
-                aria-pressed={preview === key}
-                onClick={() => pin(key)}
-              >
-                <i aria-hidden="true" />
-                {names[key]}
-              </button>
-            ))}
-          </div>
-          <div className="archive-record">
-            <div className="archive-id">
-              <span>구매자 원문</span>
-              <small>
-                № {evidence.reviewId} · {evidence.options}
-              </small>
-            </div>
-            <div className="obs-quote">
-              <blockquote>“{evidence.quote}”</blockquote>
-              <span>
-                {evidence.label} <i /> 샘플 리뷰 {evidence.count}건
-              </span>
-            </div>
-            <a
-              href="#consultation"
-              onClick={() => {
-                pin();
-                onConsult(active.current);
-              }}
-            >
-              <ScanLine size={15} aria-hidden="true" />이 리뷰로 상담하기{" "}
-              <ArrowDown size={15} aria-hidden="true" />
-            </a>
-          </div>
+          <span className="archive-sr" id="archive-help">
+            방향키로 주제를 선택하고 Enter로 원문을 고정합니다. 선택한 샘플
+            리뷰는 “{evidence.quote}”입니다.
+          </span>
+        </div>
+        <div className="travel-quote obs-quote" aria-hidden="true">
+          <q>{evidence.quote}</q>
+          <span>
+            구매자 원문 <i /> {evidence.options} <i /> 샘플
+          </span>
         </div>
       </section>
-      {mapOpen && (
-        <Modal title="제품 리뷰 지도" onClose={() => setMapOpen(false)}>
+      {children(setMapTopic)}
+      {mapTopic && (
+        <Modal title="제품 리뷰 지도" onClose={() => setMapTopic(null)}>
           <div className="crm-bar">
             <SampleLabel>스마트 CRM · 샘플 리뷰 지도</SampleLabel>
             <button
               type="button"
-              onClick={() => setMapOpen(false)}
+              onClick={() => setMapTopic(null)}
               aria-label="리뷰 지도 닫기"
             >
               <X size={20} aria-hidden="true" />
             </button>
           </div>
           <ReviewMapSample
-            selected={preview}
-            onClose={() => setMapOpen(false)}
+            selected={mapTopic}
+            onClose={() => setMapTopic(null)}
             onSelect={(next) => {
               pin(next);
-              setMapOpen(false);
+              setMapTopic(null);
             }}
           />
         </Modal>

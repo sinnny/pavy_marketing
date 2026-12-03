@@ -2,350 +2,228 @@ import type archive from "./linen-signals.json";
 
 type RecordEntry = (typeof archive)[keyof typeof archive];
 type Point = { x: number; y: number };
-type Project = (x: number, radius: number, angle: number) => Point;
+type Project = (x: number, angle: number) => Point;
 export type DrumPose = { position: number; x: number; y: number; zoom: number };
 
-const TAU = Math.PI * 2;
-const W = 1024;
-const H = 204;
-const QUARTER_CURVE = 0.5522847498;
-const radius = 1.0;
-const mono = "'SFMono-Regular', Menlo, Consolas, monospace";
+const tau = Math.PI * 2;
+const widthOfPrint = 1120;
+const heightOfPrint = 184;
+const halfSpan = 2.42;
+const columns = 10;
+const bends = 6;
+const curlStart = -2.04;
+const curlEnd = 2.65;
 const sans =
   "'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, sans-serif";
-const clamp = (n: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, n));
-const gray = (v: number, blue = 0) =>
-  `rgb(${v} ${v + blue * 0.32} ${v + blue})`;
+const mono = "'SFMono-Regular', Menlo, Consolas, monospace";
 
 function path(ctx: CanvasRenderingContext2D, points: Point[]) {
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+  for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
   ctx.closePath();
 }
 
-function faceSpace(
-  ctx: CanvasRenderingContext2D,
-  origin: Point,
-  right: Point,
-  bottom: Point,
-  w: number,
-  h: number,
-) {
-  ctx.transform(
-    (right.x - origin.x) / w,
-    (right.y - origin.y) / w,
-    (bottom.x - origin.x) / h,
-    (bottom.y - origin.y) / h,
-    origin.x,
-    origin.y,
-  );
-}
-
-// The plate artwork is continuous with the material. The print, grain and etching
-// rotate in plate coordinates, while the reflected studio light stays in world space.
-function machinePlate(entry: RecordEntry, index: number) {
-  const texture = document.createElement("canvas");
-  texture.width = W;
-  texture.height = H;
-  const ctx = texture.getContext("2d");
-  if (!ctx) return texture;
-  let seed = 83;
-  const noise = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const gradient = ctx.createLinearGradient(0, 0, W, H * 0.65);
-  for (const [stop, value] of [
-    [0, 111],
-    [0.07, 142],
-    [0.23, 184],
-    [0.46, 207],
-    [0.55, 202],
-    [0.72, 162],
-    [0.92, 128],
-    [1, 108],
-  ])
-    gradient.addColorStop(stop, gray(value, 3));
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += 0.5) {
-    const shade = noise() > 0.48 ? "255,255,250" : "8,9,12";
-    ctx.fillStyle = `rgba(${shade},${noise() * 0.038})`;
-    ctx.fillRect(0, y, W, 0.55);
-    for (let j = 0; j < 3; j++) {
-      ctx.fillStyle = `rgba(${shade},${noise() * 0.056})`;
-      ctx.fillRect(noise() * W, y, 10 + noise() * 180, 0.7);
+function drawQuote(ctx: CanvasRenderingContext2D, quote: string) {
+  const words = quote.split(" ");
+  const available = widthOfPrint * 0.83;
+  let size = 75;
+  ctx.font = `600 ${size}px ${sans}`;
+  let lines = [quote];
+  // The complete buyer wording stays intact as the surface turns. Long reviews
+  // break at the most balanced space rather than shrinking into an inscription.
+  if (ctx.measureText(quote).width > available) {
+    let smallestDifference = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+      const difference = Math.abs(
+        ctx.measureText(pair[0]).width - ctx.measureText(pair[1]).width,
+      );
+      if (difference < smallestDifference) {
+        smallestDifference = difference;
+        lines = pair;
+      }
     }
   }
-
-  // An oversized signal and a fine original-record inscription read at different distances.
-  ctx.fillStyle = "#303137";
-  ctx.font = `500 17px ${mono}`;
-  ctx.fillText("PAVY  /  SMART CRM", 38, 35);
-  ctx.textAlign = "right";
-  ctx.fillText(`#${entry.reviewId}`, W - 39, 35);
-  ctx.textAlign = "left";
-  let size = 93;
-  ctx.font = `700 ${size}px ${sans}`;
-  while (ctx.measureText(entry.label).width > W - 205 && size > 40)
-    ctx.font = `700 ${--size}px ${sans}`;
-  ctx.fillStyle = "rgba(255,255,255,.40)";
-  ctx.fillText(entry.label, 35, 133);
-  ctx.fillStyle = "#15161a";
-  ctx.fillText(entry.label, 35, 131.5);
-  const labelWidth = ctx.measureText(entry.label).width;
-  if (labelWidth < W - 248) {
-    ctx.textAlign = "right";
-    ctx.font = `500 33px ${mono}`;
-    ctx.fillStyle = "rgba(28,29,34,.83)";
-    ctx.fillText(String(entry.count), W - 80, 108);
-    ctx.font = `500 16px ${sans}`;
-    ctx.fillText("관련 리뷰", W - 80, 132);
-    ctx.textAlign = "left";
-  }
-  ctx.fillStyle = "#303137";
-  ctx.font = `500 20px ${sans}`;
-  ctx.fillText(entry.quote, 39, 172);
-  ctx.textAlign = "right";
-  ctx.font = `500 22px ${mono}`;
-  ctx.fillText(`${String(index + 1).padStart(2, "0")} / 08`, W - 39, 171);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(10,10,14,.70)";
-  ctx.fillRect(W - 45, 72, 6, 53);
-  ctx.fillStyle = "rgba(232,230,225,.65)";
-  ctx.fillRect(W - 39, 72, 1.4, 53);
-  return texture;
-}
-
-// Sample an angular studio environment: broad silk, a narrow overhead strip,
-// a black flag through the lower half, and a restrained cool bounce below.
-function metal(angle: number) {
-  const a = Math.atan2(Math.sin(angle), Math.cos(angle));
-  const lobe = (center: number, width: number) =>
-    Math.exp(-((a - center) ** 2) / (2 * width ** 2));
-  return (
-    33 +
-    91 * lobe(0.49, 0.5) +
-    93 * lobe(1.04, 0.115) +
-    64 * lobe(1.65, 0.32) +
-    92 * lobe(-0.42, 0.15) +
-    41 * lobe(-1.31, 0.16)
+  size = Math.min(
+    size,
+    (available /
+      Math.max(...lines.map((line) => ctx.measureText(line).width))) *
+      size,
   );
+  ctx.font = `600 ${size}px ${sans}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#14141a";
+  lines.forEach((line, index) => {
+    const baseline =
+      heightOfPrint * 0.5 + (index - (lines.length - 1) / 2) * size * 1.04;
+    ctx.fillText(line, widthOfPrint / 2, baseline);
+  });
 }
 
-function sleeve(
+function printRecord(entry?: RecordEntry) {
+  const sheet = document.createElement("canvas");
+  sheet.width = widthOfPrint;
+  sheet.height = heightOfPrint;
+  const ctx = sheet.getContext("2d");
+  if (!ctx) return sheet;
+  const satin = ctx.createLinearGradient(
+    0,
+    0,
+    widthOfPrint,
+    heightOfPrint * 0.75,
+  );
+  for (const [at, color] of [
+    [0, "#838190"],
+    [0.12, "#a5a2ad"],
+    [0.35, "#d3d2d4"],
+    [0.58, "#eeece7"],
+    [0.72, "#e2e0df"],
+    [0.91, "#abaaad"],
+    [1, "#7d7c86"],
+  ] as const)
+    satin.addColorStop(at, color);
+  ctx.fillStyle = satin;
+  ctx.fillRect(0, 0, widthOfPrint, heightOfPrint);
+
+  let seed = 497;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let y = 0; y < heightOfPrint; y += 0.55) {
+    ctx.fillStyle = `rgba(7,8,18,${random() * 0.047})`;
+    ctx.fillRect(0, y, widthOfPrint, 0.5);
+    ctx.fillStyle = `rgba(255,255,250,${random() * 0.13})`;
+    ctx.fillRect(random() * widthOfPrint, y, 5 + random() * 200, 0.55);
+  }
+
+  if (!entry) return sheet;
+  ctx.fillStyle = "#43414a";
+  ctx.font = `500 15px ${sans}`;
+  ctx.fillText("구매 후기", 35, 28);
+  ctx.textAlign = "right";
+  ctx.font = `450 15px ${mono}`;
+  ctx.fillText(`#${entry.reviewId}`, widthOfPrint - 35, 28);
+  drawQuote(ctx, entry.quote);
+  return sheet;
+}
+
+// Reflect a silk overhead strip and graphite flags as the rolled foil turns.
+function reflectedLight(angle: number) {
+  const a = Math.atan2(Math.sin(angle), Math.cos(angle));
+  const lobe = (at: number, spread: number) =>
+    Math.exp(-((a - at) ** 2) / spread);
+  const luminance =
+    0.18 +
+    0.93 * lobe(0.08, 0.35) +
+    0.61 * lobe(0.99, 0.024) +
+    0.22 * lobe(1.46, 0.055) +
+    0.47 * lobe(-1.1, 0.045);
+  return luminance > 1
+    ? `rgba(255,250,242,${(luminance - 1) * 0.5})`
+    : `rgba(7,8,16,${1 - luminance})`;
+}
+
+function drawSheet(
   ctx: CanvasRenderingContext2D,
   project: Project,
-  from: number,
-  to: number,
-  firstRadius: number,
-  lastRadius: number,
-  pitch: number,
-  reflectance = 1,
-  tint = 0,
+  texture: HTMLCanvasElement,
+  angle: number,
+  halfStep: number,
+  lightPitch: number,
 ) {
-  // A cylinder section has an exact orthographic silhouette. Two quarter-ellipse
-  // Béziers and an angular environment ramp replace thousands of polygon strips.
-  function arc(x: number, r: number, reverse: boolean) {
-    const sign = reverse ? -1 : 1;
-    const center = project(x, 0, 0);
-    const front = project(x, r, pitch);
-    const pole = project(x, r, pitch + (sign * Math.PI) / 2);
-    const dx = front.x - center.x,
-      dy = front.y - center.y;
-    const vx = pole.x - center.x,
-      vy = pole.y - center.y;
-    if (reverse) ctx.lineTo(center.x - vx, center.y - vy);
-    else ctx.moveTo(center.x - vx, center.y - vy);
-    ctx.bezierCurveTo(
-      center.x - vx + dx * QUARTER_CURVE,
-      center.y - vy + dy * QUARTER_CURVE,
-      front.x - vx * QUARTER_CURVE,
-      front.y - vy * QUARTER_CURVE,
-      front.x,
-      front.y,
+  const width = widthOfPrint / columns;
+  const height = heightOfPrint / bends;
+  const rows = Array.from({ length: bends + 1 }, (_, row) => {
+    const a =
+      Math.min(
+        curlEnd,
+        Math.max(
+          curlStart,
+          angle - lightPitch + halfStep * (1 - (2 * row) / bends),
+        ),
+      ) + lightPitch;
+    return Array.from({ length: columns + 1 }, (_, col) =>
+      project(halfSpan * ((col / columns) * 2 - 1), a),
     );
-    ctx.bezierCurveTo(
-      front.x + vx * QUARTER_CURVE,
-      front.y + vy * QUARTER_CURVE,
-      pole.x + dx * QUARTER_CURVE,
-      pole.y + dy * QUARTER_CURVE,
-      pole.x,
-      pole.y,
-    );
-  }
-  const top = project(from, firstRadius, pitch + Math.PI / 2);
-  const bottom = project(from, firstRadius, pitch - Math.PI / 2);
-  const ramp = ctx.createLinearGradient(bottom.x, bottom.y, top.x, top.y);
-  for (let i = 0; i <= 28; i++) {
-    const angle = -Math.PI / 2 + (i * Math.PI) / 28;
-    ramp.addColorStop(
-      (Math.sin(angle) + 1) / 2,
-      gray(clamp(metal(angle + pitch) * reflectance, 2, 248), tint + 2),
-    );
+  });
+  for (let j = 0; j < bends; j++) {
+    const a = angle + halfStep * (1 - (2 * j + 1) / bends);
+    if (
+      a - lightPitch + halfStep / bends <= curlStart ||
+      a - lightPitch - halfStep / bends >= curlEnd
+    )
+      continue;
+    const facing = Math.cos(a - lightPitch);
+    const top = rows[j],
+      bottom = rows[j + 1];
+    if (facing <= 0) {
+      path(ctx, [...top, ...bottom.slice().reverse()]);
+      const inside = ctx.createLinearGradient(
+        top[columns].x,
+        top[columns].y,
+        bottom[columns].x,
+        bottom[columns].y,
+      );
+      for (const t of [0, 1]) {
+        const normal = a - lightPitch + ((1 - t * 2) * halfStep) / bends;
+        const value = Math.round(16 + (1 + Math.cos(normal)) * 45);
+        inside.addColorStop(t, `rgb(${value} ${value * 0.97} ${value + 13})`);
+      }
+      ctx.fillStyle = inside;
+      ctx.fill();
+      continue;
+    }
+    for (let i = 0; i < columns; i++) {
+      const origin = top[i];
+      ctx.save();
+      ctx.transform(
+        (top[i + 1].x - origin.x) / width,
+        (top[i + 1].y - origin.y) / width,
+        (bottom[i].x - origin.x) / height,
+        (bottom[i].y - origin.y) / height,
+        origin.x,
+        origin.y,
+      );
+      // Adjacent affine patches overlap by one screen pixel at both phone and Retina scales.
+      const padX = Math.min(
+        5,
+        width /
+          Math.max(
+            1,
+            Math.hypot(top[i + 1].x - origin.x, top[i + 1].y - origin.y),
+          ),
+      );
+      const padY = Math.min(
+        5,
+        height /
+          Math.max(
+            1,
+            Math.hypot(bottom[i].x - origin.x, bottom[i].y - origin.y),
+          ),
+      );
+      ctx.drawImage(
+        texture,
+        i * width,
+        j * height,
+        width + padX,
+        height + padY,
+        0,
+        0,
+        width + padX,
+        height + padY,
+      );
+      ctx.restore();
+    }
   }
   ctx.beginPath();
-  arc(from, firstRadius, false);
-  arc(to, lastRadius, true);
-  ctx.closePath();
-  ctx.fillStyle = ramp;
-  ctx.fill();
-}
-
-function plate(
-  ctx: CanvasRenderingContext2D,
-  project: Project,
-  angle: number,
-  texture: HTMLCanvasElement,
-  step: number,
-  facing: number,
-) {
-  const high = angle + step / 2;
-  const low = angle - step / 2;
-  const left = -2.08;
-  const right = 1.91;
-  const corners = [
-    project(left, radius, high),
-    project(right, radius, high),
-    project(right, radius, low),
-    project(left, radius, low),
-  ];
-  ctx.save();
-  faceSpace(ctx, corners[0], corners[1], corners[3], W, H);
-  ctx.drawImage(texture, 0, 0);
-  const a = Math.atan2(Math.sin(angle), Math.cos(angle));
-  // Specular highlights are continuous across the engraved facets and change
-  // direction with the plate normal. The lower return falls into the black flag.
-  const topBounce = Math.max(0, Math.sin(a)) * 0.06;
-  const flagged =
-    0.095 +
-    Math.pow(1 - facing, 0.64) * 0.98 +
-    Math.max(0, -Math.sin(a)) * 0.49;
-  ctx.fillStyle = `rgba(4,6,12,${clamp(flagged - topBounce, 0.015, 0.91)})`;
-  ctx.fillRect(0, 0, W, H);
-  const light = ctx.createLinearGradient(0, 0, W, H);
-  light.addColorStop(0, "rgba(4,4,8,.21)");
-  light.addColorStop(0.2, "rgba(148,154,175,.02)");
-  light.addColorStop(0.49, `rgba(255,250,238,${0.02 + topBounce})`);
-  light.addColorStop(0.77, "rgba(49,46,81,.05)");
-  light.addColorStop(1, "rgba(4,4,8,.26)");
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(15,16,20,.85)";
-  ctx.fillRect(0, H - 5.8, W, 5.8);
-  ctx.fillStyle = `rgba(235,232,225,${0.25 + facing * 0.29})`;
-  ctx.fillRect(0, 0, W, 1.7);
-  ctx.fillStyle = "rgba(255,255,255,.11)";
-  ctx.fillRect(0, H - 6.8, W, 0.9);
-  ctx.restore();
-}
-
-function endFace(
-  ctx: CanvasRenderingContext2D,
-  project: Project,
-  x: number,
-  r: number,
-  spin: number,
-) {
-  ctx.save();
-  const origin = project(x, 0, 0);
-  const right = project(x, r, Math.PI);
-  const down = project(x, r, -Math.PI / 2);
-  faceSpace(ctx, origin, right, down, 1, 1);
-  function disc(size: number, fill: string | CanvasGradient) {
-    ctx.beginPath();
-    ctx.arc(0, 0, size, 0, TAU);
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  function ring(size: number, color: string, width: number) {
-    ctx.beginPath();
-    ctx.arc(0, 0, size, 0, TAU);
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  }
-  const discLight = ctx.createLinearGradient(-0.8, -1, 0.65, 0.9);
-  for (const [offset, color] of [
-    [0, "#dfdfdc"],
-    [0.19, "#b1b2b6"],
-    [0.39, "#70727a"],
-    [0.58, "#34363d"],
-    [0.73, "#61636d"],
-    [0.9, "#3e3f47"],
-    [1, "#71737c"],
-  ] as const)
-    discLight.addColorStop(offset, color);
-  disc(1, discLight);
-  const reflection = ctx.createConicGradient(-0.9, 0, 0);
-  for (const [offset, color] of [
-    [0, "rgba(10,11,18,.34)"],
-    [0.14, "rgba(24,23,34,.14)"],
-    [0.21, "rgba(237,234,225,.46)"],
-    [0.31, "rgba(56,56,66,.19)"],
-    [0.46, "rgba(11,12,16,.33)"],
-    [0.61, "rgba(8,9,14,.51)"],
-    [0.73, "rgba(226,227,235,.32)"],
-    [0.81, "rgba(110,109,124,.11)"],
-    [1, "rgba(10,11,18,.34)"],
-  ] as const)
-    reflection.addColorStop(offset, color);
-  disc(1, reflection);
-  for (let n = 0; n < 77; n++) {
-    const size = 0.49 + n * 0.0064;
-    ring(
-      size,
-      n % 3 === 0 ? "rgba(245,245,243,.14)" : "rgba(0,0,0,.17)",
-      0.0028,
-    );
-  }
-  ring(0.986, "rgba(238,239,244,.73)", 0.008);
-  ring(0.964, "rgba(24,26,31,.83)", 0.014);
-  ring(0.938, "rgba(222,222,226,.60)", 0.005);
-  for (let tick = 0; tick < 64; tick++) {
-    const a = (tick * TAU) / 64 + spin;
-    const major = tick % 8 === 0;
-    const ri = major ? 0.835 : tick % 2 === 0 ? 0.88 : 0.904;
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(a) * ri, Math.sin(a) * ri);
-    ctx.lineTo(Math.cos(a) * 0.924, Math.sin(a) * 0.924);
-    ctx.lineWidth = major ? 0.014 : 0.0065;
-    ctx.strokeStyle = tick === 0 ? "#ff4b24" : "rgba(20,21,26,.80)";
-    ctx.stroke();
-  }
-  // Recessed spindle, three countersunk fasteners and a single registration mark.
-  ring(0.77, "rgba(0,0,0,.48)", 0.011);
-  ring(0.754, "rgba(220,222,225,.39)", 0.007);
-  for (let i = 0; i < 3; i++) {
-    const a = spin + (i * TAU) / 3 + 0.32;
-    ctx.save();
-    ctx.translate(Math.cos(a) * 0.633, Math.sin(a) * 0.633);
-    disc(0.051, "#33353c");
-    ring(0.049, "#a4a5ac", 0.007);
-    disc(0.034, "#191a1f");
-    ctx.rotate(a);
-    ctx.fillStyle = "#777982";
-    ctx.fillRect(-0.021, -0.0045, 0.042, 0.009);
-    ctx.restore();
-  }
-  ring(0.49, "#b0b0b7", 0.012);
-  disc(0.47, "#17191e");
-  const inlet = ctx.createLinearGradient(-0.43, -0.35, 0.3, 0.4);
-  inlet.addColorStop(0, "#787983");
-  inlet.addColorStop(0.34, "#242630");
-  inlet.addColorStop(0.7, "#191a22");
-  inlet.addColorStop(1, "#707077");
-  disc(0.443, inlet);
-  disc(0.373, "#101116");
-  ring(0.357, "#2b2c34", 0.013);
-  ctx.save();
-  ctx.rotate(spin);
-  ctx.fillStyle = "#f4502d";
-  ctx.fillRect(0.782, -0.025, 0.155, 0.05);
-  ctx.restore();
-  ctx.restore();
+  ctx.moveTo(rows[0][columns].x, rows[0][columns].y);
+  for (const row of rows.slice(1)) ctx.lineTo(row[columns].x, row[columns].y);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = Math.cos(angle - lightPitch) > 0 ? "#d8d4dc" : "#827d90";
+  ctx.stroke();
 }
 
 export function createDrumPainter(
@@ -354,43 +232,62 @@ export function createDrumPainter(
 ) {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return null;
-  const panels = records.map(machinePlate);
-  let width = 0;
-  let height = 0;
-  let density = 0;
+  const bare = printRecord();
+  const prints = records.map((record) => printRecord(record));
+  const strip = document.createElement("canvas");
+  strip.width = widthOfPrint;
+  strip.height = heightOfPrint;
+  const stage = strip.getContext("2d");
+  if (!stage) return null;
+  const step = tau / records.length;
 
   return (pose: DrumPose) => {
-    const size = canvas.getBoundingClientRect();
-    if (size.width <= 0 || size.height <= 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (size.width !== width || size.height !== height || density !== dpr) {
-      width = size.width;
-      height = size.height;
-      density = dpr;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+    const { width, height } = canvas.getBoundingClientRect();
+    if (width <= 0 || height <= 0) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    if (
+      canvas.width !== Math.round(width * density) ||
+      canvas.height !== Math.round(height * density)
+    ) {
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
     }
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    const small = width < 620;
-    const yaw = (small ? 0.52 : 0.47) + pose.x * 0.095;
-    const pitch = 0.185 + pose.y * 0.077;
-    const roll = -0.195 + pose.x * 0.018;
+    const p = Math.min(1, Math.max(0, pose.zoom));
+    const travel = p * p * (3 - 2 * p);
+    const overview = 1 - travel;
+    const phone = width <= 500;
+    const compact = Math.min(1, Math.max(0, (380 - width) / 60));
+    const yaw =
+      ((phone ? 0.43 : 0.51) + pose.x * 0.13) * overview + 0.015 * travel;
+    const pitch = (0.17 + pose.y * 0.1) * overview;
+    const roll = ((phone ? -0.57 : -0.3) + pose.x * 0.021) * overview;
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       cp = Math.cos(pitch),
       sp = Math.sin(pitch);
     const cr = Math.cos(roll),
       sr = Math.sin(roll);
-    const scale =
-      Math.min(width / (small ? 5.47 : 5.48), height / 2.65) *
-      (1 + pose.zoom * 0.15);
-    const centerX = width * 0.492;
-    const centerY = height * 0.505;
-    const project: Project = (x, r, a) => {
-      const y = r * Math.sin(a),
-        z = r * Math.cos(a);
+    const distant = phone
+      ? Math.min(width / (3.82 + compact * 0.44), height / 2.85)
+      : Math.min(width / 5.62, height / 3.15);
+    const scale = distant * overview + (width / (halfSpan * 1.86)) * travel;
+    const centerX = width * (0.5 + (phone ? 0.092 : 0.024) * overview);
+    const centerY = height * (0.5 + (0.02 + compact * 0.014) * overview);
+    const project: Project = (x, a) => {
+      const across = x / halfSpan;
+      const tail = Math.max(0, -a - 0.8) ** 2 * overview;
+      const back = Math.max(0, -Math.cos(a));
+      const radius = 1 - 0.32 * back * overview;
+      const y =
+        radius * Math.sin(a) +
+        overview * (0.27 * across * across) -
+        0.12 * tail;
+      const z =
+        radius * Math.cos(a) + overview * 0.24 * across * across + 1.03 * tail;
+      x -= 0.26 * tail;
       const u = cy * x - sy * z;
       const v = sy * sp * x - cp * y + cy * sp * z;
       return {
@@ -398,84 +295,51 @@ export function createDrumPainter(
         y: centerY + scale * (sr * u + cr * v),
       };
     };
+
     const lightPitch = Math.atan2(sp, cy * cp);
-    const step = TAU / records.length;
-    const spin = 0.14 - pose.position * step;
-    const collar = (
-      from: number,
-      to: number,
-      a: number,
-      b: number,
-      reflectance: number,
-      blue = 0,
-    ) => sleeve(ctx, project, from, to, a, b, lightPitch, reflectance, blue);
-
-    collar(-2.61, -2.54, 0.69, 0.77, 0.56);
-    collar(-2.54, -2.46, 0.77, 0.77, 0.71);
-    collar(-2.46, -2.42, 0.77, 0.87, 0.44);
-    collar(-2.42, -2.34, 0.94, 1.012, 0.95);
-    collar(-2.34, -2.16, 1.012, 1.012, 0.92);
-    collar(-2.16, -2.095, 1.012, 0.99, 1.12);
-    collar(-2.095, -2.07, 0.99, 0.99, 0.28);
-    for (const start of [-2.315, -2.275, -2.235])
-      collar(start, start + 0.009, 1.017, 1.017, 0.48);
-    // The turned shoulder closes the spaces between the circular rim and the
-    // octagon. It becomes visible at the corners as the drum turns.
-    ctx.save();
-    faceSpace(
-      ctx,
-      project(-2.07, 0, 0),
-      project(-2.07, 0.99, Math.PI),
-      project(-2.07, 0.99, -Math.PI / 2),
-      1,
-      1,
-    );
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, TAU);
-    const shoulder = ctx.createLinearGradient(0, -1, 0, 1);
-    shoulder.addColorStop(0, "#686970");
-    shoulder.addColorStop(0.44, "#323339");
-    shoulder.addColorStop(1, "#1b1c21");
-    ctx.fillStyle = shoulder;
-    ctx.fill();
-    ctx.restore();
-    // Visible octagonal faces meet exactly at their shared vertices.
-    const visible = panels
-      .map((texture, i) => {
-        const angle = i * step + spin;
-        return { texture, angle, facing: Math.cos(angle - lightPitch) };
+    const spin = lightPitch - pose.position * step;
+    const order = prints
+      .map((sheet, index) => {
+        const turn = index * step + spin - lightPitch;
+        const angle = Math.atan2(Math.sin(turn), Math.cos(turn)) + lightPitch;
+        return { sheet, angle, facing: Math.cos(angle - lightPitch) };
       })
-      .filter((face) => face.facing > 0)
       .sort((a, b) => a.facing - b.facing);
-    for (const face of visible)
-      plate(ctx, project, face.angle, face.texture, step, face.facing);
-
-    collar(1.89, 1.94, 0.99, 1.015, 0.42);
-    collar(1.94, 1.97, 1.015, 1.039, 1.18);
-    collar(1.97, 2.01, 1.039, 1.039, 0.78);
-    collar(2.01, 2.035, 1.039, 1.016, 0.54);
-    collar(2.035, 2.082, 1.016, 1.016, 0.3, 10);
-    collar(2.082, 2.118, 1.016, 1.055, 1.2);
-    collar(2.118, 2.455, 1.055, 1.055, 0.82);
-    // Individually cut grooves cast a dark lip followed by a bright land.
-    for (let i = 0; i < 12; i++) {
-      const start = 2.13 + i * 0.0264;
-      collar(start, start + 0.01, 1.057, 1.057, 0.32);
-      collar(start + 0.01, start + 0.016, 1.057, 1.057, 1.18);
+    for (const face of order) {
+      if (
+        face.angle + step / 2 < curlStart + lightPitch ||
+        face.angle - step / 2 > curlEnd + lightPitch
+      )
+        continue;
+      if (face.facing > -0.4) {
+        stage.globalAlpha = 1;
+        stage.drawImage(bare, 0, 0);
+        stage.globalAlpha =
+          Math.max(0, face.facing) ** 4 * Math.min(1, (1 - p) / 0.16);
+        stage.drawImage(face.sheet, 0, 0);
+        stage.globalAlpha = 1;
+        const lighting = stage.createLinearGradient(0, 0, 0, heightOfPrint);
+        for (let k = 0; k <= 16; k++) {
+          lighting.addColorStop(
+            k / 16,
+            reflectedLight(face.angle - lightPitch + step * (0.5 - k / 16)),
+          );
+        }
+        stage.fillStyle = lighting;
+        stage.fillRect(0, 0, widthOfPrint, heightOfPrint);
+        stage.fillStyle = "rgba(28,27,32,.41)";
+        stage.fillRect(0, heightOfPrint - 1.5, widthOfPrint, 1.5);
+      }
+      drawSheet(ctx, project, strip, face.angle, step * 0.498, lightPitch);
     }
-    collar(2.455, 2.491, 1.055, 1.038, 1.16);
-    collar(2.491, 2.523, 1.038, 1.0, 0.87);
-    // A fixed witness line belongs to the collar, not to the rotating record.
-    // It marks the read head as adjacent records pass above and below it.
-    const marker = [
-      project(1.965, 1.046, 0.125),
-      project(2.36, 1.061, 0.125),
-      project(2.36, 1.061, 0.157),
-      project(1.965, 1.046, 0.157),
-    ];
-    path(ctx, marker);
-    ctx.fillStyle = "#ff532e";
-    ctx.fill();
-    endFace(ctx, project, 2.523, 1.0, spin + Math.PI);
+    // The active record meets a stationary orange index on the open edge.
+    const index = project(halfSpan, lightPitch);
+    const previous = project(halfSpan - 0.12, lightPitch);
+    ctx.beginPath();
+    ctx.moveTo(previous.x, previous.y);
+    ctx.lineTo(index.x, index.y);
+    ctx.lineWidth = Math.max(1.4, scale * 0.016);
+    ctx.strokeStyle = "#ff7551";
+    ctx.stroke();
   };
 }

@@ -38,71 +38,103 @@ export function OperatorConcept() {
             setSession((value) => value + 1);
           }
         }}
-      />
-      <section
-        id="consultation"
-        className="obs-consult"
-        aria-labelledby="consultation-title"
       >
-        <div className="obs-consult-inner">
-          <div className="obs-consult-copy">
-            <SampleLabel>Pavy 챗봇 · 샘플 상담</SampleLabel>
-            <h2 id="consultation-title">
-              리뷰 한 줄이
-              <br /> <em>답변이 되는 순간.</em>
-            </h2>
-            <p>
-              방금 읽은 구매자의 말이 다음 고객의 질문에 어떻게 쓰이는지 Pavy
-              챗봇에서 확인하세요.
-            </p>
-            <div
-              className="obs-source"
-              aria-label="상담에 사용한 샘플 리뷰"
-              aria-live="polite"
-            >
-              <span>
-                인용된 리뷰 <i aria-hidden="true">/</i> {chatEvidence.options}
-              </span>
-              <q>{chatEvidence.quote}</q>
-              <small>원문 #{chatEvidence.reviewId}</small>
+        {(openMap) => (
+          <section
+            id="consultation"
+            tabIndex={0}
+            onFocus={(event) => {
+              const section = event.currentTarget;
+              if (
+                event.target === section &&
+                section.matches(":focus-visible") &&
+                section.getBoundingClientRect().top > 10
+              ) {
+                section.scrollIntoView({ behavior: "instant", block: "start" });
+              }
+            }}
+            className="obs-consult"
+            onKeyDown={(event) => {
+              if (
+                event.target !== event.currentTarget ||
+                event.key !== "Tab" ||
+                !event.shiftKey
+              )
+                return;
+              const link = document.getElementById("review-to-answer");
+              if (!link?.closest("[inert]")) return;
+              event.preventDefault();
+              window.scrollTo({ top: 0, behavior: "instant" });
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                  link.focus({ preventScroll: true }),
+                ),
+              );
+            }}
+            aria-labelledby="consultation-title"
+          >
+            <div className="obs-consult-inner">
+              <div className="obs-consult-copy">
+                <span className="obs-caption">운영자 · 스마트 CRM</span>
+                <h2 id="consultation-title">{chatEvidence.label}</h2>
+                <p className="obs-tally">
+                  <strong>{chatEvidence.count.toLocaleString("ko-KR")}</strong>
+                  건의 후기
+                </p>
+                <p className="obs-source">
+                  오후 스튜디오 · 샘플 리뷰 1,284건 중
+                </p>
+                <small className="obs-reference">
+                  원문 #{chatEvidence.reviewId} <i /> {chatEvidence.options}
+                </small>
+              </div>
+              <div className="inline-consultation">
+                {chatOpen ? (
+                  <SampleWidget
+                    key={signal + session}
+                    topic={signal}
+                    quoteReview
+                    onTopicChange={setChatTopic}
+                    onClose={() => {
+                      setChatOpen(false);
+                      requestAnimationFrame(() =>
+                        reopen.current?.focus({ preventScroll: true }),
+                      );
+                    }}
+                  />
+                ) : (
+                  <button
+                    ref={reopen}
+                    type="button"
+                    className="question-button"
+                    onClick={() => setChatOpen(true)}
+                  >
+                    <MessageCircle size={18} aria-hidden="true" />
+                    샘플 상담 다시 열기
+                  </button>
+                )}
+              </div>
+              <nav className="obs-actions" aria-label="스마트 CRM 샘플">
+                <button
+                  type="button"
+                  onClick={() => openMap(chatTopic)}
+                  aria-haspopup="dialog"
+                >
+                  제품 리뷰 지도 <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCrmOpen(true)}
+                  aria-haspopup="dialog"
+                >
+                  스마트 CRM 개선 기록 보기{" "}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+              </nav>
             </div>
-            <button
-              type="button"
-              className="view-link"
-              onClick={() => setCrmOpen(true)}
-              aria-haspopup="dialog"
-            >
-              스마트 CRM 개선 기록 보기{" "}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="inline-consultation">
-            {chatOpen ? (
-              <SampleWidget
-                key={signal + session}
-                topic={signal}
-                onTopicChange={setChatTopic}
-                onClose={() => {
-                  setChatOpen(false);
-                  requestAnimationFrame(() =>
-                    reopen.current?.focus({ preventScroll: true }),
-                  );
-                }}
-              />
-            ) : (
-              <button
-                ref={reopen}
-                type="button"
-                className="question-button"
-                onClick={() => setChatOpen(true)}
-              >
-                <MessageCircle size={18} aria-hidden="true" />
-                샘플 상담 다시 열기
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
+      </ArchiveReader>
       <footer className="obs-footer">
         <ViewLink signal={signal} />
       </footer>

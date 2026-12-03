@@ -89,19 +89,21 @@ try {
     );
 
     const entry = signals.color;
+    const picker = page.getByLabel("리뷰 주제 선택", { exact: true });
+    await picker.click();
     const colourTopic = page.getByRole("button", {
       name: new RegExp(entry.label),
     });
-    await colourTopic.click();
-    assert.equal(await colourTopic.getAttribute("aria-pressed"), "true");
-    await page
-      .locator(".obs-quote")
-      .getByText(entry.quote, { exact: false })
-      .waitFor();
-    await page
-      .frameLocator(".inline-consultation iframe")
-      .getByText(entry.question, { exact: true })
-      .waitFor();
+    if (touch) await colourTopic.tap();
+    else await colourTopic.click();
+    assert.equal(await drum.getAttribute("aria-valuetext"), entry.label);
+    assert.ok((await picker.innerText()).includes("121건"));
+    const answerFrame = page.frameLocator(".inline-consultation iframe");
+    await answerFrame.getByText(entry.question, { exact: true }).waitFor();
+    assert.equal(
+      (await answerFrame.locator("blockquote").innerText()).trim(),
+      entry.quote,
+    );
     const opener = page.getByRole("button", {
       name: "스마트 CRM 개선 기록 보기",
     });
@@ -151,31 +153,72 @@ try {
     const region = document.querySelector(".archive-travel");
     const sheet = document.querySelector(".archive-scene");
     window.scrollBy({
-      top:
-        region.getBoundingClientRect().top +
-        (region.offsetHeight - sheet.offsetHeight) / 2,
+      top: region.getBoundingClientRect().top + sheet.offsetHeight * 0.46,
       behavior: "instant",
     });
   });
-  await page.waitForFunction(() => {
-    const unread = parseFloat(
-      document
-        .querySelector(".archive-scene")
-        .style.getPropertyValue("--unread"),
-    );
-    return unread > 10 && unread < 85;
-  });
-  assert.ok(
-    (await page.locator(".archive-exposure q").innerText()).includes(
-      signals.color.quote,
-    ),
+  await page.waitForFunction(
+    () =>
+      Number(
+        getComputedStyle(document.querySelector(".travel-quote")).opacity,
+      ) > 0.9,
   );
-  await page
-    .frameLocator(".inline-consultation iframe")
-    .getByText(signals.color.question, { exact: true })
-    .waitFor();
+  assert.equal(
+    (await page.locator(".travel-quote q").innerText()).trim(),
+    signals.color.quote,
+  );
+  assert.ok(await page.locator(".archive-hero").evaluate((el) => el.inert));
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  const native = page
+    .frameLocator("#consultation iframe")
+    .locator("blockquote p")
+    .first();
+  await page.waitForFunction(
+    () =>
+      Number(
+        getComputedStyle(document.querySelector(".travel-quote")).opacity,
+      ) === 0,
+  );
+  assert.equal((await native.innerText()).trim(), signals.color.quote);
+  assert.equal(
+    await native.evaluate((el) => getComputedStyle(el).opacity),
+    "1",
+  );
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction(
+    () => !document.querySelector(".archive-hero").inert,
+  );
+  assert.equal(await drum.getAttribute("aria-valuetext"), signals.color.label);
+
+  for (const [width, height] of [
+    [430, 932],
+    [810, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".archive-hero").inert &&
+        getComputedStyle(document.querySelector(".travel-quote")).opacity ===
+          "0",
+    );
+    assert.equal(
+      await native.evaluate((el) => getComputedStyle(el).opacity),
+      "1",
+    );
+  }
   console.log(
-    "Review archive, official map, consultation and CRM passed at 1440px, 680px and 320px.",
+    "Review-to-answer scroll, map and CRM passed at five viewport sizes.",
   );
 } finally {
   await browser.close();

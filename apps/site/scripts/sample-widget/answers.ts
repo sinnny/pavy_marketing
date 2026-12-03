@@ -13,13 +13,17 @@ const responses: Record<SampleTopic, { matches: RegExp; answer: string }> = {
   value: { matches: /가격|가성비|마감|퀄리티/, answer: '블랙 S 구매자는 가격에 비해 품질이 만족스럽다고 해요. 구체적인 봉제 마감은 이 후기에 나오지 않아요.' },
 }
 
-export function sampleAnswer(question: string) {
+export function sampleAnswer(question: string, quoteReview = false) {
   const topics = Object.keys(signals) as SampleTopic[]
   const topic = topics.find((key) => signals[key].question === question)
     ?? topics.find((key) => responses[key].matches.test(question))
+  const citation = topic && quoteReview ? `> ${signals[topic].quote}\n\n` : ''
+  const answer = topic
+    ? citation + responses[topic].answer
+    : '이 샘플에서는 린넨 오버핏 셔츠의 구매 후기를 바탕으로 답해요. 아래 질문을 골라 주세요.'
   return {
     topic,
-    answer: topic ? responses[topic].answer : '이 샘플에서는 린넨 오버핏 셔츠의 구매 후기를 바탕으로 답해요. 아래 질문을 골라 주세요.',
+    answer,
     followUpSuggestions: (['fit', 'color', 'fabric'] as const)
       .filter((key) => key !== topic).slice(0, 2).map((key) => signals[key].question),
   }

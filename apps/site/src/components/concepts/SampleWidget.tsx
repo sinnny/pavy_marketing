@@ -5,10 +5,11 @@ import type { SampleTopic } from './sample-topics'
 type Props = {
   topic: SampleTopic
   onClose: () => void
+  quoteReview?: boolean
   onTopicChange?: (topic: SampleTopic) => void
 }
 
-export function SampleWidget({ topic, onClose, onTopicChange }: Props) {
+export function SampleWidget({ topic, onClose, onTopicChange, quoteReview }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
@@ -24,6 +25,6 @@ export function SampleWidget({ topic, onClose, onTopicChange }: Props) {
   }, [onClose, onTopicChange])
 
   return <iframe ref={frame} title="오후 스튜디오 Pavy 챗봇 · 샘플 상담"
-    src={`/sample-widget/index.html?topic=${topic}`}
+    src={`/sample-widget/index.html?topic=${topic}${quoteReview ? '&source=review' : ''}`}
     style={{ display: 'block', width: '100%', height: '100%', border: 0 }} />
 }

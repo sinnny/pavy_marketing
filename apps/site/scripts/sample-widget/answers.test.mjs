@@ -18,3 +18,10 @@ test('an unrelated question explains the sample scope', () => {
   assert.equal(reply.topic, undefined)
   assert.ok(reply.answer.includes('샘플'))
 })
+
+test('the archive uses the selected verbatim review in the native reply', () => {
+  for (const { question, quote } of Object.values(signals)) {
+    const cited = sampleAnswer(question, true)
+    assert.equal(cited.answer, `> ${quote}\n\n${sampleAnswer(question).answer}`)
+  }
+})
