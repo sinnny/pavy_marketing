@@ -75,8 +75,27 @@ export function SampleConsultation() {
     onResizeTopLeft={fixedFrame} onResizeBottomRight={fixedFrame} />
 }
 
-createRoot(document.getElementById('widget')!).render(
-  <ConfigProvider config={config}><ThemeProvider theme={config.theme}>
+function SampleApp() {
+  const [settings, setSettings] = useState(config)
+  useEffect(() => {
+    function update(event: MessageEvent) {
+      if (event.origin !== location.origin || event.source !== parent) return
+      const message = event.data
+      if (message?.type !== 'pavy-sample/appearance' || typeof message.name !== 'string' ||
+        typeof message.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(message.color)) return
+      const name = message.name.trim().slice(0, 32) || '오후 스튜디오'
+      setSettings({ ...config,
+        branding: { ...config.branding, botName: name + ' · 샘플 상담' },
+        theme: { ...config.theme, primaryColor: message.color },
+      })
+    }
+    window.addEventListener('message', update)
+    parent.postMessage({ type: 'pavy-sample/ready' }, location.origin)
+    return () => window.removeEventListener('message', update)
+  }, [])
+  return <ConfigProvider config={settings}><ThemeProvider theme={settings.theme}>
     <SampleConsultation />
-  </ThemeProvider></ConfigProvider>,
-)
+  </ThemeProvider></ConfigProvider>
+}
+
+createRoot(document.getElementById('widget')!).render(<SampleApp />)

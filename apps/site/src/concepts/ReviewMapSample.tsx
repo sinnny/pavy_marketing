@@ -4,6 +4,7 @@ import signals from "./linen-signals.json" with { type: "json" };
 export type LinenSignal = keyof typeof signals;
 
 interface MapSampleProps {
+  inline?: boolean;
   selected?: LinenSignal | null;
   onSelect: (signal: LinenSignal) => void;
   onClose?: () => void;
@@ -11,6 +12,7 @@ interface MapSampleProps {
 
 function ProductFrame({
   panel,
+  inline,
   selected,
   onSelect,
   onClose,
@@ -62,9 +64,9 @@ function ProductFrame({
   return (
     <iframe
       ref={frame}
-      title={titles[panel]}
+      title={inline ? "스마트 CRM · 주제별 구매 후기 분포" : titles[panel]}
       src={`/samples/reviews/${panel}.html${query}`}
-      loading={panel === "crm" ? "lazy" : "eager"}
+      loading={inline || panel === "crm" ? "lazy" : "eager"}
       style={{ display: "block", width: "100%", height, border: 0 }}
     />
   );

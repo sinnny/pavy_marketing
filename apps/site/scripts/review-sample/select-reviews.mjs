@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { aggregateIntelligence } from "@/mocks/data/review-intelligence/aggregate.js";
 import { buildProduct } from "@/mocks/data/review-intelligence/catalog.js";
 import { linenShirtSpec } from "@/mocks/data/review-intelligence/spec-linen-shirt.js";
 
@@ -18,6 +19,27 @@ const preferredQuote = {
   color: "화면보다 색이 노랗게 와요.",
 };
 const product = buildProduct(linenShirtSpec);
+// Show the last six complete months of the sample, including months with no matching reviews.
+const completeMonths = linenShirtSpec.months
+  .map(([month]) => month)
+  .filter((month) => month < linenShirtSpec.analyzedAt.slice(0, 7))
+  .slice(-6);
+const intelligence = aggregateIntelligence(product.analysis);
+export const monthly = Object.fromEntries(
+  linenShirtSpec.themes.map(({ key }, index) => {
+    const group = intelligence.groups.find(
+      (item) => item.groupId === product.analysis.groups[index].groupId,
+    );
+    assert(group);
+    const counts = new Map(
+      group.monthly.map(({ month, reviews }) => [month, reviews]),
+    );
+    return [
+      key,
+      completeMonths.map((month) => ({ month, count: counts.get(month) ?? 0 })),
+    ];
+  }),
+);
 export default Object.fromEntries(
   linenShirtSpec.themes.map(({ key, title }, index) => {
     const group = product.analysis.groups[index];

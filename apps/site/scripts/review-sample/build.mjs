@@ -31,13 +31,18 @@ const fixture = await build({
   write: false,
   entryPoints: [path.join(directory, "select-reviews.mjs")],
 });
-const { default: signals } = await import(
+const { default: signals, monthly } = await import(
   "data:text/javascript;base64," +
     Buffer.from(fixture.outputFiles[0].contents).toString("base64")
 );
 await writeFile(
   path.resolve(directory, "../../src/concepts/linen-signals.json"),
   JSON.stringify(signals, null, 2) + "\n",
+);
+
+await writeFile(
+  path.resolve(directory, "../../src/concepts/linen-monthly.json"),
+  JSON.stringify(monthly, null, 2) + "\n",
 );
 
 const result = await build({

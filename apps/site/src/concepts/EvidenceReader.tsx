@@ -2,7 +2,6 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
-  CornerDownRight,
   MessageCircle,
   X,
 } from "lucide-react";
@@ -12,6 +11,7 @@ import {
   ReviewSourceSample,
   type LinenSignal,
 } from "./ReviewMapSample";
+import { SignalField } from "./SignalField";
 import { useReviewScroll } from "./review-scroll";
 import records from "./linen-signals.json" with { type: "json" };
 
@@ -105,8 +105,11 @@ export function EvidenceReader({
               <i aria-hidden="true" /> <span>샘플 리뷰 1,284건</span>
             </span>
           </header>
+          <div className="signal-stage" aria-hidden="true">
+            <SignalField topic={current} onPick={choose} />
+          </div>
           <figure className="topic-figure">
-            <figcaption>주제별 후기 수</figcaption>
+            <figcaption><span className="field-hint" aria-hidden="true">빛의 결을 누르거나 </span>후기 주제를 선택하세요</figcaption>
             <div
               className="evidence-index"
               role="group"
@@ -126,16 +129,15 @@ export function EvidenceReader({
                   onClick={() => choose(key)}
                   onKeyDown={(event) => moveBetweenTopics(event, index)}
                 >
-                  <span className="bar-well" aria-hidden="true">
+                  <span className="bar-title">{names[key]}</span>
+                  <span className="topic-count">{records[key].count}</span>
+                  <span className="topic-meter" aria-hidden="true">
                     <i
                       style={{
-                        height: (100 * records[key].count) / largestGroup + "%",
+                        width: (100 * records[key].count) / largestGroup + "%",
                       }}
-                    >
-                      <b>{records[key].count}</b>
-                    </i>
+                    />
                   </span>
-                  <span className="bar-title">{names[key]}</span>
                 </button>
               ))}
             </div>
@@ -176,9 +178,6 @@ export function EvidenceReader({
             </div>
           </div>
           <div className="question-row">
-            <div className="evidence-link" aria-hidden="true">
-              <CornerDownRight size={26} />
-            </div>
             <div className="question-text">
               <span className="role-caption">
                 <MessageCircle size={14} aria-hidden="true" />
@@ -208,7 +207,7 @@ export function EvidenceReader({
                   ?.focus({ preventScroll: true });
               }}
             >
-              답변까지 따라가기 <ArrowDown size={14} aria-hidden="true" />
+              <span>답변까지 따라가기</span> <ArrowDown size={14} aria-hidden="true" />
             </a>
           </div>
         </div>

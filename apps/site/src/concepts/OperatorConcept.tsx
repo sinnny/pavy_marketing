@@ -3,6 +3,7 @@ import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import { SampleWidget } from "../components/concepts/SampleWidget";
 import { initialSignal } from "../components/concepts/sample-topics";
 import { Modal, SampleLabel, ViewLink } from "./ConceptParts";
+import { OperatorStory } from "./OperatorStory";
 import { EvidenceReader } from "./EvidenceReader";
 import { ReviewCrmSample, type LinenSignal } from "./ReviewMapSample";
 import linenSignals from "./linen-signals.json" with { type: "json" };
@@ -31,6 +32,12 @@ export function OperatorConcept() {
     setChatTopic(next);
     setSession((value) => value + 1);
     setChatView((view) => (view === "closed" ? "inline" : view));
+  }, []);
+
+  useLayoutEffect(() => {
+    // Initial fragment navigation precedes React mounting the seven scene targets.
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.closest("#story")) target.scrollIntoView({ behavior: "instant" });
   }, []);
 
   function openPopup(button: HTMLButtonElement) {
@@ -64,8 +71,17 @@ export function OperatorConcept() {
     dialog.open = chatView === "inline";
     const target = opener.current?.isConnected ? opener.current : null;
     if (target || chatView === "closed") {
-      (target ?? reopen.current)?.focus({ preventScroll: true });
+      const trigger = target ?? reopen.current;
       opener.current = null;
+      trigger?.focus({ preventScroll: true });
+      // Firefox can clear the restored focus when the native modal leaves the top layer.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (document.activeElement === document.body && trigger?.isConnected)
+            trigger.focus({ preventScroll: true });
+        });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [chatView]);
   return (
@@ -200,6 +216,7 @@ export function OperatorConcept() {
           </section>
         )}
       </EvidenceReader>
+      <OperatorStory topic={chatTopic} onOpenCrm={() => setCrmOpen(true)} />
       <footer className="obs-footer">
         <ViewLink signal={chatTopic} />
       </footer>
