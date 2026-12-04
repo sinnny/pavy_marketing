@@ -1,12 +1,11 @@
 # Pavy.ai 첫 화면 시안
 
-마케팅 저장소 루트에서 `pnpm install --frozen-lockfile` 후 `pnpm --filter @pavy/site exec vite --host 127.0.0.1 --port 4395`로 실행합니다. 비교 페이지에는 두 편의 녹화와 각 시안의 데스크톱·모바일 화면이 있습니다.
+마케팅 저장소 루트에서 `pnpm install --frozen-lockfile` 후 `pnpm --filter @pavy/site exec vite --host 127.0.0.1 --port 4395`로 실행합니다. 기본 진입점은 승인된 7장 콘텐츠 구성안입니다.
 
-- [시안 비교 및 녹화](http://localhost:4395/concepts/review/)
+- [시안 보관함](http://localhost:4395/concepts/review/)
 - [A · 질문의 형태](http://localhost:4395/concepts/?view=buyer)
-- [B · 후기에서 답변까지](http://localhost:4395/concepts/?view=operator)
 
-- [전체 7장 콘텐츠 구성안](http://localhost:4395/concepts/content/) · 각 장면으로 바로 이동하는 링크 포함
+- [전체 7장 콘텐츠 구성안](http://localhost:4395/concepts/content/)
 
 ## 샘플의 출처
 
@@ -20,4 +19,4 @@
 
 A의 물음표는 여덟 개 샘플 리뷰의 문장과 원문 번호를 곡선을 따라 조판한 그래픽입니다. 마우스를 올리거나 키보드로 초점을 맞추면 선택한 질문의 근거가 드러납니다. 누르면 해당 원문으로 이동합니다.
 
-B에서는 구매 후기와 구매 전 질문을 첫 화면에서 함께 봅니다. 질문을 누르면 세로형 공식 샘플 상담창이 그 후기를 인용해 답합니다. 원문 버튼으로 구매 옵션을 확인하고, 주제 목록에서 색감이나 소재 등 다른 질문을 고를 수 있습니다. 스크롤하면 같은 후기 문장이 상담 답변으로 이어집니다. 동작 줄이기 설정에서는 원문과 답변을 제자리에서 읽을 수 있습니다.
+B안 「후기에서 답변까지」의 히어로는 폐기했습니다. 7장 콘텐츠 구성은 승인된 상태입니다.

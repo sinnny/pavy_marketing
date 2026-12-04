@@ -57,11 +57,14 @@ export function ViewLink({
   operator?: boolean;
   signal?: SampleTopic;
 }) {
-  const query = new URLSearchParams({ view: operator ? "operator" : "buyer" });
+  const query = new URLSearchParams({ view: "buyer" });
   if (signal) query.set("signal", signal);
   return (
-    <a className="view-link" href={`?${query}`}>
-      {operator ? "운영자 시점에서 보기" : "구매자 시점에서 보기"}
+    <a
+      className="view-link"
+      href={operator ? "/concepts/content/" : `?${query}`}
+    >
+      {operator ? "전체 콘텐츠 구성안 보기" : "구매자 시점에서 보기"}
       <ArrowUpRight size={17} aria-hidden="true" />
     </a>
   );

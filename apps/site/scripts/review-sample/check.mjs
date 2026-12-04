@@ -90,7 +90,7 @@ try {
     await page.getByRole("button", { name: "사용 현황" }).click();
     await page.getByText("인사이트 열람", { exact: true }).waitFor();
     assert.equal(await page.getByRole("alert").count(), 0);
-    await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
+    await page.goto(new URL("/concepts/?view=archive-operator", baseUrl).href);
     await verifyOpening(page);
     const topics = page.locator("details.topic-figure");
     const toggle = topics.locator("summary");
@@ -217,7 +217,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
-  await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
+  await page.goto(new URL("/concepts/?view=archive-operator", baseUrl).href);
   await verifyOpening(page);
   const topics = page.locator("details.topic-figure");
   const chart = topics.locator(".evidence-index");
@@ -356,11 +356,12 @@ try {
     await page.locator('section[aria-labelledby="next"] li').count(),
     5,
   );
-  const sceneLinks = page.getByRole("link", { name: "이 장면 체험하기" });
-  assert.equal(await sceneLinks.count(), 7);
-  await sceneLinks.nth(3).click();
-  await page.locator("#review-map").waitFor();
-  await page.waitForFunction(() => Math.abs(document.getElementById("review-map").getBoundingClientRect().top) < 100);
+  for (const retiredUrl of ["/concepts/", "/concepts/?view=operator"]) {
+    await page.goto(new URL(retiredUrl, baseUrl).href);
+    await page.waitForURL("**/concepts/content/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("전체 페이지 구성안");
+    assert.equal(await page.locator('a[href*="view=operator"]').count(), 0);
+  }
 
   console.log("Value-first hero, topic selection, portrait chat, review scroll, map and CRM passed.");
 } finally {

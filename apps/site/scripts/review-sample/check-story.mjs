@@ -23,7 +23,7 @@ for (const engine of [chromium, webkit]) {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(
-        new URL("/concepts/?view=operator&signal=color", baseUrl).href,
+        new URL("/concepts/?view=archive-operator&signal=color", baseUrl).href,
       );
       page.setDefaultTimeout(9000);
       const guide = page.locator("#install details");
