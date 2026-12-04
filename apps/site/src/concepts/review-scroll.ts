@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { LinenSignal } from "./ReviewMapSample";
 import records from "./linen-signals.json" with { type: "json" };
+import "./hero-dock.css";
 
 function phase(progress: number, from: number, to: number) {
   const t = Math.min(1, Math.max(0, (progress - from) / (to - from)));
@@ -11,17 +12,23 @@ function phase(progress: number, from: number, to: number) {
 export function useReviewScroll(topic: LinenSignal) {
   const travel = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const region = travel.current!;
     const sheet = scene.current!;
     const hero = sheet.querySelector<HTMLElement>(".evidence-composition")!;
+    const heroDock = sheet.querySelector<HTMLElement>(".hero-dock");
+    const consult = region.querySelector<HTMLElement>("#consultation")!;
     const origin = sheet.querySelector<HTMLElement>(".review-origin")!;
     const text = origin.querySelector<HTMLElement>(".travel-quote")!;
     const chat = region.querySelector<HTMLElement>(".inline-consultation")!;
     const panel = chat.querySelector<HTMLDialogElement>("dialog")!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    chat.inert = false;
+    region.style.removeProperty("--chat-ink");
     let frame = 0;
     let citation: HTMLElement | null = null;
+    let conversation: Document | null = null;
+    const messages = new MutationObserver(requestSync);
 
     function sync() {
       frame = 0;
@@ -35,24 +42,68 @@ export function useReviewScroll(topic: LinenSignal) {
       const dock = phase(p, 0.09, 0.89);
       const handoff = phase(p, 0.884, 0.93);
       const popup = panel.matches(":modal");
+      const first = heroDock?.getBoundingClientRect();
+      const wide = !!first?.width && window.innerWidth >= 900;
+      const heroShare =
+        wide && first
+          ? animated
+            ? 1 - phase(p, 0.08, 1)
+            : Number(first.bottom > 0)
+          : 0;
+      if (heroShare && first) {
+        const last = chat.getBoundingClientRect();
+        // Move the frame, keeping its normal grid slot as a stable measurement.
+        chat.style.setProperty(
+          "--dock-x",
+          (first.left - last.left) * heroShare + "px",
+        );
+        const scrollToArrival = animated ? distance * (1 - p) : 0;
+        chat.style.setProperty(
+          "--dock-y",
+          (first.top - last.top) * heroShare -
+            scrollToArrival * (1 - heroShare) +
+            "px",
+        );
+        chat.style.setProperty(
+          "--dock-width",
+          last.width + (first.width - last.width) * heroShare + "px",
+        );
+        chat.style.setProperty(
+          "--dock-height",
+          last.height + (first.height - last.height) * heroShare + "px",
+        );
+      }
+      chat.toggleAttribute("data-present-in-hero", !!heroShare);
+      consult.tabIndex = heroShare && (!animated || p < 0.29) ? -1 : 0;
       hero.inert = animated && p >= 0.29;
-      chat.inert = !popup && animated && p < 0.73;
+      region.style.setProperty("--paper-edge", sheet.offsetHeight + "px");
+      const paper = animated ? 1 - phase(p, 0.15, 0.74) : 1;
+      region.style.setProperty("--hero-paper", String(paper));
+      const canvasInk = wide && paper < 0.46 ? "#fffdf8" : "#191820";
+      region.style.setProperty("--citation-ink", canvasInk);
       sheet.style.setProperty(
         "--controls-ink",
         String(1 - phase(p, 0.08, 0.29)),
       );
       region.style.setProperty(
         "--room-ink",
-        animated ? String(phase(p, 0.38, 0.77)) : "1",
-      );
-      region.style.setProperty(
-        "--chat-ink",
-        animated ? String(phase(p, 0.59, 0.925)) : "1",
+        animated && wide ? String(phase(p, 0.38, 0.77)) : "1",
       );
       text.style.opacity = String(1 - phase(p, 0.832, 0.89));
       const iframe = panel.querySelector("iframe");
+      const documentInFrame = iframe?.contentDocument ?? null;
+      if (documentInFrame !== conversation) {
+        messages.disconnect();
+        conversation?.removeEventListener("scroll", requestSync, true);
+        conversation = documentInFrame;
+        if (conversation) {
+          // ChatWindow replaces its rendered message nodes when the viewport is resized.
+          messages.observe(conversation, { childList: true, subtree: true });
+          conversation.addEventListener("scroll", requestSync, true);
+        }
+      }
       const paragraphs =
-        iframe?.contentDocument?.querySelectorAll<HTMLElement>("blockquote p");
+        conversation?.querySelectorAll<HTMLElement>("blockquote p");
       const target =
         Array.from(paragraphs ?? [])
           .reverse()
@@ -61,8 +112,11 @@ export function useReviewScroll(topic: LinenSignal) {
       if (citation && target !== citation)
         citation.style.removeProperty("opacity");
       citation = target;
-      if (target)
-        target.style.opacity = animated && !popup ? String(handoff) : "1";
+      if (target) {
+        const outgoing = 1 - phase(p, 0.12, 0.28);
+        target.style.opacity =
+          animated && !popup ? String(Math.max(outgoing, handoff)) : "1";
+      }
       if (popup || !panel.open || !animated || !dock || !target || !iframe) {
         text.style.transform = "";
         return;
@@ -82,6 +136,17 @@ export function useReviewScroll(topic: LinenSignal) {
         end.top +
         end.height / 2 -
         (rect.top + text.offsetHeight / 2);
+      if (!wide) {
+        const x = rect.left + text.offsetWidth / 2 + dx * dock;
+        const y = rect.top + text.offsetHeight / 2 + dy * dock;
+        if (
+          x >= viewport.left &&
+          x <= viewport.right &&
+          y >= viewport.top &&
+          y <= viewport.bottom
+        )
+          region.style.setProperty("--citation-ink", "#fffdf8");
+      }
       const scale =
         parseFloat(getComputedStyle(target).fontSize) /
         parseFloat(getComputedStyle(text).fontSize);
@@ -94,6 +159,8 @@ export function useReviewScroll(topic: LinenSignal) {
     const resize = new ResizeObserver(requestSync);
     resize.observe(region);
     resize.observe(origin);
+    resize.observe(chat);
+    if (heroDock) resize.observe(heroDock);
     const dialog = new MutationObserver(requestSync);
     dialog.observe(panel, { attributes: true, attributeFilter: ["open"] });
     region.addEventListener("load", requestSync, true);
@@ -102,9 +169,13 @@ export function useReviewScroll(topic: LinenSignal) {
     motion.addEventListener("change", requestSync);
     return () => {
       if (citation) citation.style.removeProperty("opacity");
+      chat.removeAttribute("data-present-in-hero");
+      consult.tabIndex = 0;
       cancelAnimationFrame(frame);
       resize.disconnect();
       dialog.disconnect();
+      messages.disconnect();
+      conversation?.removeEventListener("scroll", requestSync, true);
       region.removeEventListener("load", requestSync, true);
       window.removeEventListener("scroll", requestSync);
       window.removeEventListener("resize", requestSync);

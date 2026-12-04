@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
+  ChevronDown,
   MessageCircle,
   X,
 } from "lucide-react";
@@ -11,7 +12,6 @@ import {
   ReviewSourceSample,
   type LinenSignal,
 } from "./ReviewMapSample";
-import { SignalField } from "./SignalField";
 import { useReviewScroll } from "./review-scroll";
 import records from "./linen-signals.json" with { type: "json" };
 
@@ -26,7 +26,6 @@ const names: Record<LinenSignal, string> = {
   packaging: "포장",
 };
 const topics = Object.keys(names) as LinenSignal[];
-const largestGroup = Math.max(...topics.map((topic) => records[topic].count));
 // Each marked phrase is verbatim, and remains in its original sentence.
 const phrases: Record<LinenSignal, string> = {
   fit: "박시하게 떠요.",
@@ -59,6 +58,7 @@ export function EvidenceReader({
   const [detail, setDetail] = useState<"source" | "map" | null>(null);
   const [mapTopic, setMapTopic] = useState(topic);
   const rail = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLDetailsElement>(null);
   const { travel, scene } = useReviewScroll(current);
   const entry = records[current];
   const marked = phrases[current];
@@ -67,6 +67,13 @@ export function EvidenceReader({
   function choose(next: LinenSignal) {
     setCurrent(next);
     onCommit(next);
+  }
+
+  function closePicker() {
+    if (picker.current) {
+      picker.current.open = false;
+      picker.current.querySelector("summary")?.focus({ preventScroll: true });
+    }
   }
 
   function moveBetweenTopics(
@@ -95,121 +102,141 @@ export function EvidenceReader({
         aria-labelledby="operator-title"
       >
         <div className="evidence-composition">
-          <header className="evidence-header">
-            <span className="role-caption">
-              <i aria-hidden="true" />
-              운영자 · Pavy 스마트 CRM
-            </span>
-            <span className="store-caption">
-              <span>오후 스튜디오</span>
-              <i aria-hidden="true" /> <span>샘플 리뷰 1,284건</span>
-            </span>
-          </header>
-          <div className="signal-stage" aria-hidden="true">
-            <SignalField topic={current} onPick={choose} />
-          </div>
-          <figure className="topic-figure">
-            <figcaption><span className="field-hint" aria-hidden="true">빛의 결을 누르거나 </span>후기 주제를 선택하세요</figcaption>
-            <div
-              className="evidence-index"
-              role="group"
-              aria-label="리뷰 주제 선택"
-              aria-description="한 후기가 여러 주제를 언급할 수 있습니다."
-              ref={rail}
-            >
-              {topics.map((key, index) => (
+          <div className="hero-message">
+            <header className="value-intro">
+              <h1 id="operator-title">
+                <span>먼저 산 고객의 후기로,</span>{" "}
+                <span>다음 고객에게 답하세요.</span>
+              </h1>
+              <p>
+                Pavy 챗봇은 구매 후기를 인용해 답하고, 운영자는 스마트 CRM에서
+                반복되는 후기를 찾아 상품 설명을 다듬습니다.
+              </p>
+            </header>
+            <div className="evidence-reading">
+              <div className="source-heading">
+                <span className="role-caption">스마트 CRM · 샘플 후기</span>
+                <details
+                  ref={picker}
+                  className="topic-figure"
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && picker.current?.open) {
+                      event.preventDefault();
+                      closePicker();
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (
+                      event.relatedTarget &&
+                      !event.currentTarget.contains(event.relatedTarget)
+                    )
+                      event.currentTarget.open = false;
+                  }}
+                >
+                  <summary
+                    aria-label={`후기 주제 선택, ${names[current]} 관련 후기 ${entry.count}건`}
+                  >
+                    {names[current]} 관련 후기 {entry.count}건{" "}
+                    <ChevronDown size={14} aria-hidden="true" />
+                  </summary>
+                  <div
+                    className="evidence-index"
+                    role="group"
+                    aria-label="리뷰 주제 선택"
+                    aria-description="한 후기가 여러 주제를 언급할 수 있습니다."
+                    ref={rail}
+                  >
+                    {topics.map((key, index) => (
+                      <button
+                        type="button"
+                        key={key}
+                        data-topic={key}
+                        aria-pressed={key === current}
+                        aria-label={
+                          names[key] +
+                          ", 샘플 후기 " +
+                          records[key].count +
+                          "건"
+                        }
+                        onClick={() => {
+                          choose(key);
+                          closePicker();
+                        }}
+                        onKeyDown={(event) => moveBetweenTopics(event, index)}
+                      >
+                        <span>{names[key]}</span>
+                        <span>{records[key].count}건</span>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              </div>
+              <div className="review-origin">
+                <blockquote className="travel-quote">
+                  <q>
+                    {hasMark ? (
+                      <>
+                        {entry.quote.slice(0, -marked.length)}
+                        <mark key={current}>{marked}</mark>
+                      </>
+                    ) : (
+                      entry.quote
+                    )}
+                  </q>
+                </blockquote>
+              </div>
+              <div className="source-note">
+                <span>{entry.options} 구매자</span>
                 <button
                   type="button"
-                  key={key}
-                  data-topic={key}
-                  aria-pressed={key === current}
-                  aria-label={
-                    names[key] + ", 샘플 후기 " + records[key].count + "건"
-                  }
-                  onClick={() => choose(key)}
-                  onKeyDown={(event) => moveBetweenTopics(event, index)}
+                  className="review-source-button"
+                  aria-haspopup="dialog"
+                  aria-label={`스마트 CRM에서 원문 #${entry.reviewId} 보기`}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setDetail("source");
+                  }}
                 >
-                  <span className="bar-title">{names[key]}</span>
-                  <span className="topic-count">{records[key].count}</span>
-                  <span className="topic-meter" aria-hidden="true">
-                    <i
-                      style={{
-                        width: (100 * records[key].count) / largestGroup + "%",
-                      }}
-                    />
-                  </span>
+                  원문 보기 <ArrowUpRight size={13} aria-hidden="true" />
                 </button>
-              ))}
+              </div>
             </div>
-          </figure>
-          <div className="evidence-reading">
-            <div className="review-origin">
-              <blockquote className="travel-quote">
-                <q>
-                  {hasMark ? (
-                    <>
-                      {entry.quote.slice(0, -marked.length)}
-                      <mark>{marked}</mark>
-                    </>
-                  ) : (
-                    entry.quote
-                  )}
-                </q>
-              </blockquote>
-            </div>
-            <div className="source-note">
-              <span>
-                {names[current]} 관련 후기 {entry.count}건 중{" "}
-                <i aria-hidden="true" /> {entry.options}
-              </span>
-              <button
-                type="button"
-                className="review-source-button"
-                aria-haspopup="dialog"
-                aria-label={`스마트 CRM에서 원문 #${entry.reviewId} 보기`}
-                onClick={(event) => {
-                  event.currentTarget.focus({ preventScroll: true });
-                  setDetail("source");
+            <div className="question-row">
+              <div className="question-text">
+                <span className="role-caption">
+                  <MessageCircle size={14} aria-hidden="true" />
+                  챗봇에 물어보기
+                </span>
+                <div className="question-control">
+                  <button
+                    type="button"
+                    className="question-launch"
+                    aria-haspopup="dialog"
+                    aria-controls="operator-chat"
+                    onClick={(event) => onConsult(current, event.currentTarget)}
+                  >
+                    {entry.question}
+                    <ArrowUpRight size={23} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <a
+                id="review-to-answer"
+                href="#consultation"
+                aria-label="이 리뷰로 상담하기"
+                onClick={() => {
+                  onConsult(current);
+                  document
+                    .getElementById("consultation")
+                    ?.focus({ preventScroll: true });
                 }}
               >
-                원문 #{entry.reviewId}{" "}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
+                <span>답변까지 따라가기</span>{" "}
+                <ArrowDown size={14} aria-hidden="true" />
+              </a>
             </div>
           </div>
-          <div className="question-row">
-            <div className="question-text">
-              <span className="role-caption">
-                <MessageCircle size={14} aria-hidden="true" />
-                구매자 · Pavy 챗봇
-              </span>
-              <h1 id="operator-title">
-                <button
-                  type="button"
-                  className="question-launch"
-                  aria-haspopup="dialog"
-                  aria-controls="operator-chat"
-                  onClick={(event) => onConsult(current, event.currentTarget)}
-                >
-                  {entry.question}
-                  <ArrowUpRight size={23} aria-hidden="true" />
-                </button>
-              </h1>
-            </div>
-            <a
-              id="review-to-answer"
-              href="#consultation"
-              aria-label="이 리뷰로 상담하기"
-              onClick={() => {
-                onConsult(current);
-                document
-                  .getElementById("consultation")
-                  ?.focus({ preventScroll: true });
-              }}
-            >
-              <span>답변까지 따라가기</span> <ArrowDown size={14} aria-hidden="true" />
-            </a>
-          </div>
+          <div className="hero-dock" aria-hidden="true" />
         </div>
       </section>
       {children((next) => {

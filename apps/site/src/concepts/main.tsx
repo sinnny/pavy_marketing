@@ -24,12 +24,12 @@ createRoot(document.getElementById("root")!).render(
           <PavyLogo
             variant="icon"
             size={24}
-            theme={operator ? "dark" : "light"}
+            theme="light"
           />
           <PavyLogo
             variant="horizontal"
             size={29}
-            theme={operator ? "dark" : "light"}
+            theme="light"
           />
         </a>
         {operator ? (

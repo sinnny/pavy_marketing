@@ -9,15 +9,41 @@ const require = createRequire(
   path.resolve(frontend, "apps/admin/package.json"),
 );
 const { chromium, expect } = require("@playwright/test");
-// Exercise the shader in headless Chromium, including on hosts without a hardware GPU.
-const browser = await chromium.launch({
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
-});
+const browser = await chromium.launch();
+
+async function verifyOpening(page) {
+  const hero = page.locator(".archive-scene");
+  const heading = hero.getByRole("heading", { level: 1 });
+  await expect(heading).toContainText("후기");
+  const quote = hero.locator(".travel-quote q");
+  const question = hero.getByRole("button", {
+    name: signals.fit.question,
+    exact: true,
+  });
+  await expect(quote).toHaveText(signals.fit.quote);
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(question).toBeInViewport({ ratio: 1 });
+  await expect(quote).toBeInViewport({ ratio: 1 });
+  const promisePrecedesProof = await heading.evaluate((el) =>
+    [".travel-quote q", ".question-launch"].every((selector) => {
+      const example = document.querySelector(selector);
+      return el.compareDocumentPosition(example) & Node.DOCUMENT_POSITION_FOLLOWING;
+    }),
+  );
+  assert.ok(promisePrecedesProof, "The product promise precedes the example");
+  const widget = page.locator(".archive-travel iframe[src*='sample-widget']");
+  await expect(widget).toHaveCount(1);
+  if (page.viewportSize().width >= 900) {
+    await expect(widget).toBeInViewport({ ratio: 1 });
+    await expect(widget.contentFrame().getByText(signals.fit.question, { exact: true })).toBeVisible();
+  }
+}
+
 try {
   for (const width of [680, 320]) {
     const touch = width === 320;
     const page = await browser.newPage({
-      viewport: { width, height: 700 },
+      viewport: { width, height: touch ? 568 : 700 },
       hasTouch: touch,
       reducedMotion: "reduce",
     });
@@ -65,24 +91,13 @@ try {
     await page.getByText("인사이트 열람", { exact: true }).waitFor();
     assert.equal(await page.getByRole("alert").count(), 0);
     await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
-    await page.locator(".signal-stage canvas").waitFor({ state: "visible" });
-    const index = page.getByRole("group", { name: "리뷰 주제 선택" });
-    const widths = await index
-      .locator("button")
-      .evaluateAll((buttons) =>
-        buttons.map((button) => [
-          button.dataset.topic,
-          button.querySelector(".topic-meter i").getBoundingClientRect().width,
-        ]),
-      );
-    const maximum = Math.max(...widths.map(([, width]) => width));
-    const maxReviews = Math.max(
-      ...Object.values(signals).map((signal) => signal.count),
-    );
-    for (const [topic, width] of widths)
-      assert.ok(
-        Math.abs(width / maximum - signals[topic].count / maxReviews) < 0.006,
-      );
+    await verifyOpening(page);
+    const topics = page.locator("details.topic-figure");
+    const toggle = topics.locator("summary");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    const index = topics.getByRole("group", { name: "리뷰 주제 선택" });
+    await expect(index.getByRole("button")).toHaveCount(Object.keys(signals).length);
     await index.getByRole("button").first().focus();
     await page.keyboard.press("End");
     assert.equal(
@@ -96,6 +111,7 @@ try {
       await index.locator('[data-topic="fit"]').getAttribute("aria-pressed"),
       "true",
     );
+    await toggle.click();
     const mapOpener = page.getByRole("button", { name: "제품 리뷰 지도" });
     await mapOpener.click();
     const mapLegend = page
@@ -110,14 +126,31 @@ try {
     );
 
     const entry = signals.color;
-    const colourTopic = index.locator('[data-topic="color"]');
+    if (touch) await toggle.tap();
+    else await toggle.click();
+    const colourTopic = topics.locator('[data-topic="color"]');
     if (touch) await colourTopic.tap();
     else await colourTopic.click();
-    assert.equal(await colourTopic.getAttribute("aria-pressed"), "true");
+    await expect(topics).not.toHaveAttribute("open", "");
+    await expect(colourTopic).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toBeFocused();
     assert.equal(
       await page.locator(".travel-quote q").textContent(),
       entry.quote,
     );
+    if (touch) {
+      const question = page.locator(".question-row").getByRole("button", {
+        name: entry.question,
+        exact: true,
+      });
+      await question.tap();
+      const popup = page.locator(".operator-chat-window:modal");
+      await expect(popup).toBeVisible();
+      const conversation = popup.frameLocator("iframe");
+      await expect(conversation.locator("blockquote p")).toHaveText(entry.quote);
+      await conversation.getByRole("button", { name: /닫기/ }).first().tap();
+      await expect(popup).toHaveCount(0);
+    }
     const sourceOpener = page.getByRole("button", {
       name: new RegExp(entry.reviewId),
     });
@@ -185,21 +218,9 @@ try {
     viewport: { width: 1440, height: 900 },
   });
   await page.goto(new URL("/concepts/?view=operator", baseUrl).href);
-  const chart = page.getByRole("group", { name: "리뷰 주제 선택" });
-  const canvas = page.locator(".signal-stage canvas");
-  await page.waitForFunction(() => document.querySelector(".signal-stage img")?.hidden);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const field = await canvas.boundingBox();
-  // Select a strand through the artwork itself, with no interaction on the topic controls.
-  for (const [u, v] of [[0.46, 0.424], [0.6, 0.4], [0.65, 0.32]]) {
-    await canvas.click({ position: { x: field.width * u, y: field.height * v } });
-    if ((await chart.locator('[aria-pressed="true"]').getAttribute("data-topic")) !== "fit") break;
-  }
-  const picked = await chart.locator('[aria-pressed="true"]').getAttribute("data-topic");
-  assert.notEqual(picked, "fit", "The artwork selects the topic under the pointer");
-  assert.equal(await page.locator(".travel-quote q").textContent(), signals[picked].quote);
-  await chart.locator('[data-topic="fit"]').click();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await verifyOpening(page);
+  const topics = page.locator("details.topic-figure");
+  const chart = topics.locator(".evidence-index");
   const launcher = page.locator(".question-row").getByRole("button", {
     name: signals.fit.question,
     exact: true,
@@ -245,6 +266,7 @@ try {
     .boundingBox();
   assert.ok(Math.abs(docked.height / docked.width - 5 / 3) < 0.02);
   await page.reload();
+  await topics.locator("summary").click();
   await chart.locator('[data-topic="color"]').click();
   assert.equal(
     await page.locator(".travel-quote q").textContent(),
@@ -340,20 +362,7 @@ try {
   await page.locator("#review-map").waitFor();
   await page.waitForFunction(() => Math.abs(document.getElementById("review-map").getBoundingClientRect().top) < 100);
 
-  const fallback = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 568 } });
-  await fallback.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-      return kind === "webgl2" ? null : original.call(this, kind, ...args);
-    };
-  });
-  await fallback.goto(new URL("/concepts/", baseUrl).href);
-  const still = fallback.locator(".signal-stage img");
-  await still.waitFor({ state: "visible" });
-  assert.ok(await still.evaluate(async (img) => { await img.decode(); return img.naturalWidth > 0; }));
-  await fallback.locator('.evidence-index [data-topic="color"]').tap();
-  assert.equal(await fallback.locator(".travel-quote q").textContent(), signals.color.quote);
-  console.log("Motion, static fallback, source-to-answer scroll, map and CRM passed.");
+  console.log("Value-first hero, topic selection, portrait chat, review scroll, map and CRM passed.");
 } finally {
   await browser.close();
 }

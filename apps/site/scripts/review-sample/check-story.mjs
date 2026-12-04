@@ -97,6 +97,7 @@ for (const engine of [chromium, webkit]) {
       await page.evaluate(() =>
         window.scrollTo({ top: 0, behavior: "instant" }),
       );
+      await page.locator("details.topic-figure summary").click();
       const hero = page.getByRole("group", { name: "리뷰 주제 선택" });
       await hero.locator('[data-topic="shrink"]').click();
       await map.getByRole("button", { name: signals.shrink.label }).waitFor();
