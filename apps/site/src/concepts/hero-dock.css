@@ -1,0 +1,14 @@
+/* The dialog keeps its iframe and keyboard state while moving between the two scenes. */
+.inline-consultation[data-present-in-hero]
+  .operator-chat-window[open]:not(:modal) {
+  inset: var(--dock-y) auto auto var(--dock-x);
+  width: var(--dock-width);
+  height: var(--dock-height);
+}
+.inline-consultation[data-present-in-hero] .chat-reopen {
+  position: absolute;
+  left: calc(var(--dock-x) + var(--dock-width) / 2);
+  top: calc(var(--dock-y) + var(--dock-height) / 2);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}

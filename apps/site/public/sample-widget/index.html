@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="robots" content="noindex">
+    <title>오후 스튜디오 · Pavy 샘플 상담</title>
+    <link rel="stylesheet" href="./widget.css">
+    <style>
+      html, body, #widget { height: 100%; margin: 0; overflow: hidden; }
+      body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+      [data-testid^="resize-handle"] { display: none; }
+      [data-testid="chat-header"] { cursor: default; }
+      .pc-text-center > .pc-tracking-widest { color: #616574; opacity: 1; }
+      [data-theme="dark"] .pc-text-center > .pc-tracking-widest { color: #a7a9b4; }
+      [data-theme="dark"] blockquote p { text-decoration: underline; text-decoration-color: #9c8ac7; text-underline-offset: .23em; }
+      [data-theme="dark"] button:focus-visible, [data-theme="dark"] input:focus-visible { outline-color: #b8adff; }
+      button:focus-visible, input:focus-visible { outline: 2px solid #4b40a7; outline-offset: -3px; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="widget"></div>
+    <script type="module" src="./widget.js"></script>
+  </body>
+</html>

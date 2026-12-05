@@ -1,0 +1,62 @@
+html,
+body {
+  margin: 0;
+  background: #0e1018;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+.ri-console {
+  color: var(--ri-fg);
+}
+.map-sample {
+  padding: 2px 4px;
+  overflow-x: clip;
+}
+.map-sample[data-legend="false"] > section > ul {
+  display: none;
+}
+.legend-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  margin-inline: auto;
+  border-radius: 6px;
+  padding: 7px 12px;
+  min-height: 36px;
+  font-size: 12px;
+  color: var(--ri-fg-2);
+  font-weight: 500;
+}
+.legend-toggle:hover {
+  background: var(--ri-soft);
+}
+.legend-toggle:focus-visible {
+  outline: 2px solid var(--ri-accent);
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .legend-toggle {
+    min-height: 44px;
+  }
+}
+/* On a phone the globe comes first. Keyboard users still reach its display controls before its points. */
+@media (max-width: 480px) {
+  .map-sample section[aria-labelledby="ri-map"] {
+    display: flex;
+    flex-direction: column;
+  }
+  .map-sample section[aria-labelledby="ri-map"] > div:nth-child(2) {
+    order: -1;
+    display: flex;
+    flex-direction: column-reverse;
+    margin-top: 0;
+  }
+  .map-sample section[aria-labelledby="ri-map"] > div:nth-child(2) > div {
+    margin: 0 !important;
+  }
+}
