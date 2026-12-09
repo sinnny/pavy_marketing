@@ -1,0 +1,76 @@
+/* Collect opening: source labels on the horizon and the copy above it. */
+
+.vs-sources {
+    z-index: 4;
+    pointer-events: none;
+}
+
+.vs-source {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font: 500 12.5px/1 var(--sans);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow:
+        0 6px 18px rgba(20, 22, 40, 0.16),
+        0 0 0 calc(var(--pulse, 0) * 7px) rgba(255, 255, 255, 0.14);
+    visibility: hidden;
+    opacity: 0;
+}
+
+.vs-source__mark {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--indigo);
+}
+
+.vs-source--file .vs-source__mark {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--indigo);
+}
+
+/* Copy blocks (BeatCopy) ------------------------------------------------- */
+
+.vs-copy {
+    position: absolute;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.vs-copy--collect {
+    left: 50%;
+    top: clamp(104px, 15vh, 150px);
+    width: min(760px, calc(100% - 40px));
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.vs-copy--collect .ui-beat {
+    align-items: center;
+}
+
+.vs-copy--collect .ui-beat__body {
+    max-width: 34em;
+}
+
+@media (max-width: 899px) {
+    .vs-copy--collect {
+        top: 104px;
+    }
+
+    .vs-source {
+        height: 26px;
+        padding: 0 10px 0 8px;
+        font-size: 12px;
+    }
+}

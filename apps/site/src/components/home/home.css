@@ -1,0 +1,141 @@
+/* Home tokens and type utilities: the single source for every act. Everything is scoped under .home. */
+
+.home {
+    --night: #000;
+    --night-2: #0b0b0c;
+    --on-night: #f5f5f7;
+    --muted: #a1a1a6;
+    --faint: rgba(245, 245, 247, 0.28);
+    --hairline: rgba(255, 255, 255, 0.1);
+    --indigo: #6366f1;
+    --indigo-soft: #a5b4fc;
+    --indigo-deep: #4f46e5;
+    --ink: #14162a;
+    --ink-muted: rgba(20, 22, 40, 0.56);
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --glass-blur: blur(24px) saturate(160%);
+
+    /* Product screens are light panels in the dark room: one neutral shadow and a thin top edge, nothing coloured. */
+    --slab-surface: #ffffff;
+    --slab-surface-2: #f8fafc;
+    --slab-line: #e2e8f0;
+    --slab-text: #0f172a;
+    --slab-text-muted: #64748b;
+    --slab-accent: #4f46e5;
+    --slab-radius: 16px;
+    --slab-edge: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    --slab-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+
+    /* Headline beside a visual (copy column + screen): one size for every act, so the chapters read as one voice. */
+    --display-split: clamp(34px, min(4.4vw, 7.4vh), 64px);
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --sans: 'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+
+    background: var(--night);
+    color: var(--on-night);
+    font-family: var(--sans);
+    font-weight: 450;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* English and Japanese lines run longer than the Korean ones the columns were set for. */
+.home:lang(en),
+.home:lang(ja) {
+    --display-split: clamp(30px, min(3.4vw, 5.8vh), 50px);
+}
+
+/* keep-all is for Korean; Japanese breaks between characters, with kinsoku so 、。 never start a line. */
+.home:lang(ja) {
+    word-break: normal;
+    line-break: strict;
+}
+
+.home h1,
+.home h2,
+.home h3,
+.home h4 {
+    font-family: var(--sans);
+}
+
+/* Type utilities ---------------------------------------------------------- */
+
+/* Eyebrow: plain small grey text, never a pill, never indigo. */
+.home .t-eyebrow {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+}
+
+/* Hero H1: min(6.6vw, 10.6vh), clamped 40–104 px. */
+.home .t-hero {
+    margin: 0;
+    font-size: clamp(40px, min(6.6vw, 10.6vh), 104px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--on-night);
+}
+
+/* Section headline. */
+.home .t-display {
+    margin: 0;
+    font-size: clamp(34px, 4.8vw, 72px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--on-night);
+}
+
+.home .t-hero > span,
+.home .t-display > span {
+    display: block;
+}
+
+/* A headline line that has to wrap splits evenly instead of leaving one word (or 。) alone. */
+.home .t-hero,
+.home .t-display,
+.home .t-display .ui-mask__line {
+    text-wrap: balance;
+}
+
+.home .t-body {
+    margin: 0;
+    font-size: clamp(17px, 1.25vw, 19px);
+    font-weight: 450;
+    line-height: 1.6;
+    letter-spacing: -0.012em;
+    color: var(--muted);
+}
+
+/* Small quiet lines: footnotes, captions, status. */
+.home .t-caption {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: var(--muted);
+}
+
+/* A customer's own sentence: same face, told apart by colour and context. */
+.home .t-quote {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.home .t-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Emoji inside verbatim review text stay, greyscale. */
+.home .t-mono-emoji {
+    filter: grayscale(1);
+}

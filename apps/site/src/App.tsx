@@ -11,7 +11,7 @@ import { captureUTMParams } from "./lib/utm";
 import { usePageTracking } from "./hooks/use-page-tracking";
 import { useCookieConsent } from "./hooks/use-cookie-consent";
 
-const ProductChatbot = lazy(() => import("./pages/ProductChatbot"));
+const Home = lazy(() => import("./pages/Home"));
 const ChatbotPage = lazy(() => import("./pages/ChatbotPage"));
 const SalesDeck = lazy(() => import("./pages/SalesDeck"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -92,8 +92,8 @@ function App() {
         />
         <Route path="/:lang" element={<LocaleWrapper />}>
           <Route index element={
-            <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
-              <ProductChatbot isHome />
+            <Suspense fallback={<div className="min-h-screen bg-[#06060B]" />}>
+              <Home />
             </Suspense>
           } />
           <Route path="archive" element={<ArchivedLandingPage />} />

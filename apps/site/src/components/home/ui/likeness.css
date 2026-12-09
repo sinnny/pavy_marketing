@@ -1,0 +1,112 @@
+/* Product likenesses: widget, console, product page. Light product surfaces, drawn as the real screens.
+   Every rule hangs off an .lk-* class; nothing global. The shared values come from the --slab-* tokens in home.css. */
+
+.lk-w,
+.lk-w-stage,
+.lk-c,
+.lk-page,
+.lk-img,
+.lk-card,
+.lk-ev,
+.lk-sample {
+    --lk-ink: var(--slab-text);
+    --lk-text: #1e293b;
+    --lk-body: #334155;
+    --lk-muted: var(--slab-text-muted);
+    --lk-faint: #94a3b8;
+    --lk-line: var(--slab-line);
+    --lk-line-soft: #f1f5f9;
+    --lk-bg: var(--slab-surface-2);
+    --lk-accent: var(--slab-accent);
+    --lk-accent-50: #eef2ff;
+    --lk-accent-100: #e0e7ff;
+    font-family: var(--sans, 'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, sans-serif);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    text-align: left;
+    letter-spacing: -0.01em;
+}
+
+.lk-w *,
+.lk-c *,
+.lk-card *,
+.lk-page *,
+.lk-img * {
+    box-sizing: border-box;
+}
+
+.lk-w i,
+.lk-c i,
+.lk-card i,
+.lk-ev i,
+.lk-page i,
+.lk-img i {
+    font-style: normal;
+}
+
+@keyframes lk-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes lk-dot {
+    0%, 80%, 100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes lk-flash {
+    0% {
+        background: rgba(79, 70, 229, 0.22);
+    }
+    100% {
+        background: rgba(79, 70, 229, 0.06);
+    }
+}
+
+/* Sample tag: plain small grey text, no pill or dot. ------------------------ */
+
+.lk-sample {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.lk-sample--light {
+    color: var(--lk-muted);
+}
+
+.lk-sample--dark {
+    color: var(--muted, #a1a1a6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lk-w-msg,
+    .lk-w-chip,
+    .lk-w-feedback,
+    .lk-tr.is-hit {
+        animation: none;
+    }
+
+    .lk-w-typing i,
+    .lk-w-hint__dots i {
+        animation: none;
+        opacity: 0.6;
+    }
+
+    .lk-ocr,
+    .lk-ocr::after {
+        transition-delay: 0s;
+    }
+}

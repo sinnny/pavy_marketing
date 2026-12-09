@@ -1,0 +1,284 @@
+/* Act 3 — 알다. Tokens come from .home (home.css); the console and widget from ui/likeness*.css. */
+
+.a3 {
+    background: var(--night);
+}
+
+.a3-view {
+    position: relative;
+    height: 100%;
+}
+
+/* Copy: left column, its width shared with the card's layout through --a3-copy-*. */
+.a3-copy {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: var(--a3-copy-left, 112px);
+    width: var(--a3-copy-w, 440px);
+    transform: translate3d(0, -44%, 0);
+}
+
+/* Sized so the longest beat line holds on one line beside the console. */
+.home .a3-copy .t-display {
+    font-size: clamp(28px, calc(var(--a3-copy-w, 440px) / 10.4), 52px);
+}
+
+/* Stage: the card turns in real perspective; nothing here takes pointer input. */
+.a3-stage {
+    position: absolute;
+    inset: 0;
+    perspective: 2600px;
+    pointer-events: none;
+}
+
+.a3-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+}
+
+.a3-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: var(--slab-radius);
+    background: var(--slab-surface);
+    translate: -50% -50%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* The slab's 1 px top edge highlight, drawn over the content so the coloured widget header keeps it. */
+.a3-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(148, 163, 184, 0.18);
+    pointer-events: none;
+}
+
+.a3-face--front {
+    width: 380px;
+    height: 620px;
+}
+
+.a3-face--back {
+    width: 760px;
+    height: 660px;
+    transform: rotateY(180deg);
+}
+
+.a3-widget.lk-w {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.a3-console.lk-c {
+    border-radius: 0;
+}
+
+.a3-wipe,
+.a3-wipe__in {
+    position: absolute;
+    inset: 0;
+}
+
+.a3-wipe {
+    overflow: hidden;
+}
+
+.a3-wipe__edge {
+    display: none;
+}
+
+/* Turning away from the light darkens a face; a light band crosses it near edge-on. */
+.a3-shade,
+.a3-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.a3-shade {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.7));
+    opacity: 0;
+}
+
+.a3-sheen {
+    overflow: hidden;
+}
+
+.a3-sheen > i {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18) 30%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.18) 70%, transparent);
+    opacity: 0;
+}
+
+.a3-caption {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    translate: -50% -100%;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.a3-caption > span {
+    grid-area: 1 / 1;
+    text-align: center;
+}
+
+/* Stacked layout (phones, tablets): copy above, one panel below, a horizontal wipe instead of the turn. */
+@media (max-width: 1023.98px) {
+    .a3-view {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 92px 16px 20px;
+    }
+
+    .a3-copy {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        transform: none;
+    }
+
+    .home .a3-copy .t-display {
+        font-size: clamp(30px, 8.4vw, 48px);
+    }
+
+    .a3-copy .ui-beat {
+        gap: 12px;
+    }
+
+    .a3-copy .t-body {
+        font-size: 15.5px;
+    }
+
+    .a3-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        perspective: none;
+    }
+
+    .a3-caption {
+        display: none;
+    }
+
+    .a3-card {
+        inset: 0;
+        width: auto;
+        height: auto;
+        transform-style: flat;
+    }
+
+    .a3-face {
+        inset: 0;
+        width: auto;
+        height: auto;
+        translate: none;
+        transform-origin: 50% 50%;
+    }
+
+    .a3-face--back {
+        z-index: 1;
+        transform: none;
+        background: transparent;
+    }
+
+    .a3-face--back::after {
+        content: none;
+    }
+
+    .a3-wipe__in > .a3-console {
+        border-radius: var(--slab-radius);
+    }
+
+    .a3-wipe__edge {
+        display: block;
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 2px;
+        background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.7) 20%, rgba(255, 255, 255, 0.7) 80%, transparent);
+        opacity: 0;
+    }
+
+    .a3-shade,
+    .a3-sheen {
+        display: none;
+    }
+
+    .a3-scenes--stacked {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        container-type: size;
+    }
+
+    .a3-panel {
+        animation: a3-rise-in 0.7s var(--ease) both;
+    }
+
+    .a3-scenes--stacked .a3-note {
+        align-items: flex-end;
+        padding-right: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a3-face {
+        backface-visibility: visible;
+        -webkit-backface-visibility: visible;
+    }
+
+    .a3-face--back {
+        transform: none;
+    }
+
+    .a3-rise,
+    .a3-layer {
+        transition-property: opacity;
+    }
+
+    .a3-layer .a3-rise {
+        transform: none !important;
+    }
+
+    .a3-conv__ev > *,
+    .a3-panel,
+    .a3-note,
+    .a3-title {
+        animation: none !important;
+    }
+
+    .a3-lines__path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .a3-lines__dot {
+        animation: none;
+        opacity: 1;
+    }
+}

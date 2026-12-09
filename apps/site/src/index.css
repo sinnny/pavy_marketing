@@ -5,7 +5,9 @@
 
 @layer base {
   html, body {
-    @apply m-0 p-0 bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden;
+    @apply m-0 p-0 bg-slate-50 text-slate-900 font-sans antialiased;
+    /* clip, not hidden: hidden makes body a scroll container and breaks position: sticky. */
+    overflow-x: clip;
     color-scheme: light;
   }
 

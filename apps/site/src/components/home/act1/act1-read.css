@@ -1,0 +1,350 @@
+/* Act 1 reading scene (읽다): the product page frame, the copy column, the list "Pavy가 읽은 내용" and the
+   facts in flight. Black room, neutral shadows only. */
+
+.a1r,
+.a1r-view {
+    background: #000;
+}
+
+.a1r-frame {
+    position: absolute;
+    left: var(--a1-fx);
+    top: var(--a1-fy);
+    width: var(--a1-fw);
+    height: var(--a1-fh);
+    overflow: hidden;
+    border-radius: var(--slab-radius);
+    background: var(--night-2);
+    color: var(--on-night);
+    /* A dark store on the black room: one barely visible hairline edge, no glow. */
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.a1-page {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    will-change: transform;
+}
+
+/* The reading line: one crisp edge in the product's dark-mode indigo (the store page is dark), no glow. */
+.a1-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    z-index: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #818cf8 14%, #818cf8 86%, transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Reading copy and the list ------------------------------------------------------ */
+
+.a1-read {
+    position: absolute;
+    left: var(--a1-copy-l);
+    top: var(--a1-copy-t);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--a1-copy-w);
+    height: var(--a1-copy-h);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.home .a1 .a1-read__title {
+    margin-top: 14px;
+    font-size: var(--display-split);
+}
+
+.home .a1 .a1-read__body {
+    max-width: 520px;
+    margin-top: clamp(12px, 2vh, 20px);
+}
+
+.a1-list {
+    margin-top: clamp(20px, 3.6vh, 36px);
+}
+
+.a1-list__title {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.a1-list__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.a1-row {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    min-height: clamp(34px, 4.6vh, 44px);
+    border-bottom: 1px solid var(--hairline);
+}
+
+.a1-row__label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--faint);
+    transition: color 0.4s ease;
+}
+
+.a1-row__value {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.a1-row__value::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 38%;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    transition: opacity 0.3s ease;
+}
+
+.a1-row__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--on-night);
+}
+
+.a1-row__tag {
+    flex: none;
+    padding: 2px 8px;
+    border: 1px solid rgba(165, 180, 252, 0.35);
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--indigo-soft);
+}
+
+.a1-row__text,
+.a1-row__tag {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+}
+
+.a1-row[data-lifted='true'] .a1-row__label {
+    color: var(--muted);
+}
+
+.a1-row[data-lifted='true'] .a1-row__value::before {
+    opacity: 0;
+}
+
+.a1-row[data-lifted='true'] .a1-row__text,
+.a1-row[data-lifted='true'] .a1-row__tag {
+    opacity: 1;
+    transform: none;
+}
+
+.a1-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.a1-status__mark {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 1.5px solid rgba(165, 180, 252, 0.25);
+    border-top-color: var(--indigo-soft);
+    border-radius: 50%;
+    color: transparent;
+    animation: a1-spin 0.9s linear infinite;
+}
+
+.a1-status__done {
+    display: none;
+}
+
+.a1-status[data-state='idle'] {
+    opacity: 0.5;
+}
+
+.a1-status[data-state='done'] {
+    color: var(--on-night);
+}
+
+.a1-status[data-state='done'] .a1-status__mark {
+    border-color: var(--indigo);
+    background: var(--indigo);
+    color: #fff;
+    animation: none;
+}
+
+.a1-status[data-state='done'] .a1-status__reading {
+    display: none;
+}
+
+.a1-status[data-state='done'] .a1-status__done {
+    display: inline;
+}
+
+@keyframes a1-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+/* Facts in flight ---------------------------------------------------------------- */
+
+.a1-flyers {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.a1-fly {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(560px, calc(100vw - 48px));
+    height: 34px;
+    padding: 0 14px 0 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--slab-text);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 18px 40px rgba(0, 0, 0, 0.5);
+    transform-origin: 0 50%;
+    visibility: hidden;
+    will-change: transform, opacity;
+}
+
+/* Ellipsis needs its own box: on a bare text node in a flex row it never shows. */
+.a1-fly__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.a1-fly[data-on='true'] {
+    visibility: visible;
+}
+
+.a1-fly__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--slab-accent);
+}
+
+@media (max-width: 899px) {
+    .a1-read {
+        justify-content: flex-start;
+    }
+
+    .home .a1-read > .t-eyebrow {
+        display: none;
+    }
+
+    .home .a1 .a1-read__title {
+        margin-top: 6px;
+        font-size: 28px;
+    }
+
+    .home .a1 .a1-read__body {
+        display: none;
+    }
+
+    .a1-list {
+        margin-top: 14px;
+    }
+
+    .a1-list__title {
+        padding-bottom: 6px;
+    }
+
+    .a1-row {
+        grid-template-columns: 86px minmax(0, 1fr);
+        min-height: 31px;
+    }
+
+    .a1-row__label {
+        font-size: 12px;
+    }
+
+    .a1-row__text {
+        font-size: 13.5px;
+    }
+
+    .a1-row__tag {
+        padding: 1px 6px;
+        font-size: 10.5px;
+    }
+
+    .a1-status {
+        margin-top: 8px;
+        font-size: 12.5px;
+    }
+
+    .a1-fly {
+        max-width: calc(100vw - 120px);
+        height: 30px;
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 899px) and (max-height: 700px) {
+    .home .a1 .a1-read__title {
+        margin-top: 0;
+        font-size: 24px;
+    }
+
+    .a1-row {
+        min-height: 27px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a1-status__mark {
+        animation: none;
+    }
+
+    .a1-row__text,
+    .a1-row__tag {
+        transform: none;
+    }
+}

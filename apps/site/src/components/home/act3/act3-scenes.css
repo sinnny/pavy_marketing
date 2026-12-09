@@ -1,0 +1,222 @@
+/* Act 3 console scenes: the content inside the operator console and how it re-forms between beats. */
+
+/* Console content: three groups share one area and re-form into each other. */
+.a3-title {
+    animation: a3-fade-in 0.6s var(--ease) both;
+}
+
+.a3-scenes {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.a3-layer {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.45s ease;
+}
+
+.a3-layer[data-state='active'] {
+    transition-delay: 0.12s;
+}
+
+.a3-layer:not([data-state='active']) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.a3-rise {
+    min-width: 0;
+    transition: transform 0.9s var(--ease), opacity 0.5s ease;
+    transition-delay: calc(0.12s + var(--i, 0) * 0.09s);
+}
+
+.a3-layer[data-state='future'] .a3-rise {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(0.98);
+}
+
+.a3-layer[data-state='past'] .a3-rise {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(0.98);
+    transition-delay: 0s;
+}
+
+/* Beat 1–2: 대화 상세 left, 대화 로그 and 답변 근거 right, hairlines between. */
+.a3-conv {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    height: 100%;
+}
+
+/* 대화 로그 and 답변 근거 share one cell: the log steps back as the evidence slides in. */
+.a3-conv__side {
+    display: grid;
+    min-width: 0;
+}
+
+.a3-conv__side > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.a3-conv__list {
+    transition: opacity 0.4s ease, transform 0.7s var(--ease);
+}
+
+.a3-conv__side[data-evidence-open='true'] .a3-conv__list {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.97);
+}
+
+.a3-conv__ev > * {
+    animation: a3-slide-in 0.8s var(--ease) both;
+}
+
+.a3-lines {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.a3-lines__path {
+    fill: none;
+    stroke: #4f46e5;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: a3-draw 0.9s var(--ease) 0.45s forwards;
+}
+
+.a3-lines__dot {
+    fill: #4f46e5;
+    opacity: 0;
+    animation: a3-fade-in 0.3s ease 1.05s forwards;
+}
+
+/* Beat 3: 인기 질문 and 미답변 질문; the 공백 row is drawn out and a note points at it. */
+.a3-q {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.a3-q__top {
+    position: relative;
+}
+
+.a3-q .lk-tq .lk-tr:not(.lk-tr--head):not(.is-hit) {
+    opacity: 0.5;
+}
+
+.a3-q .lk-tr.is-hit,
+.a3-scenes--stacked .lk-tq .lk-tr.is-hit {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px #4f46e5, 0 10px 28px -8px rgba(15, 23, 42, 0.18);
+    border-radius: 10px;
+}
+
+.a3-note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0 22px;
+}
+
+.a3-note__stem {
+    width: 1px;
+    height: 18px;
+    background: #4f46e5;
+}
+
+.a3-note__text {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+/* Desktop: beside the table, at the row's height, the stem reaching left into the status column. */
+.a3-note--beside {
+    position: absolute;
+    left: calc(100% - 18px);
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    translate: 0 -50%;
+}
+
+.a3-note--beside .a3-note__stem {
+    width: 30px;
+    height: 1px;
+}
+
+.a3-layer[data-state='active'] .a3-note {
+    animation: a3-note-in 0.7s var(--ease) 0.7s both;
+}
+
+/* Beat 4: 전환 퍼널 over 피크 사용 시간대. */
+.a3-layer--funnel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@keyframes a3-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes a3-slide-in {
+    from {
+        opacity: 0;
+        transform: translate3d(36px, 0, 0);
+    }
+}
+
+@keyframes a3-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes a3-note-in {
+    from {
+        opacity: 0;
+        transform: translate3d(12px, 0, 0);
+    }
+}
+
+@keyframes a3-rise-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0);
+    }
+}
+
+/* Short phones: keep the 공백 row and its note in view, as if the console were scrolled down. */
+@container (max-height: 460px) {
+    .a3-panel--questions {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        height: 100%;
+    }
+}
