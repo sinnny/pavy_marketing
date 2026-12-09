@@ -1,0 +1,244 @@
+/* Act 5 record card: the 추천 개선 that becomes a 개선 기록. Loaded before act5.css, whose media rules adjust it. */
+
+/* The card: a light product panel (the real 개선 기록 band) ------------------- */
+
+.a5-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px 22px 24px;
+    color: var(--slab-text);
+    font-family: var(--sans);
+    text-align: left;
+}
+
+.a5-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--slab-accent);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.8s var(--ease);
+}
+
+.a5-card[data-record='true']::before {
+    transform: scaleY(1);
+}
+
+.a5-card p {
+    margin: 0;
+}
+
+.a5-card__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.a5-card__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: var(--slab-accent);
+}
+
+.a5-card__icon > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.4s ease, transform 0.6s var(--ease);
+}
+
+.a5-card__icon-b,
+.a5-card[data-record='true'] .a5-card__icon-a {
+    opacity: 0;
+    transform: scale(0.6);
+}
+
+.a5-card[data-record='true'] .a5-card__icon-b {
+    opacity: 1;
+    transform: none;
+}
+
+.a5-card__kind {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.a5-roll {
+    display: inline-grid;
+    overflow: hidden;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.a5-roll__item {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    transform: translate3d(0, calc((var(--k) - var(--i)) * 120%), 0);
+    transition: transform 0.6s var(--ease);
+}
+
+.a5-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    margin-left: auto;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.4s ease, transform 0.6s var(--ease), background-color 0.3s ease, color 0.3s ease;
+}
+
+.a5-status[data-show='true'] {
+    opacity: 1;
+    transform: none;
+}
+
+.a5-status__check {
+    display: none;
+}
+
+.a5-card[data-done='true'] .a5-status {
+    background: var(--slab-accent);
+    color: #ffffff;
+}
+
+.a5-card[data-done='true'] .a5-status__check {
+    display: block;
+}
+
+.a5-field + .a5-collapse,
+.a5-collapse + .a5-field,
+.a5-field + .a5-field {
+    margin-top: 2px;
+}
+
+.a5-card[data-record='true'] .a5-field {
+    padding: 10px 0;
+    border-top: 1px solid var(--slab-line);
+}
+
+.a5-card[data-record='true'] .a5-field--lead {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.a5-field__label {
+    padding-bottom: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slab-text-muted);
+}
+
+.a5-field__value {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--slab-text);
+    transition: font-size 0.6s var(--ease), color 0.3s ease;
+}
+
+/* As a recommendation, the change reads as the card's title and the reason as its evidence line. */
+.a5-card[data-record='false'] .a5-field--lead .a5-field__value {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+}
+
+.a5-card[data-record='false'] .a5-field--reason .a5-field__value {
+    font-size: 13px;
+    color: var(--slab-text-muted);
+}
+
+.a5-card__basis {
+    padding: 6px 0 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--slab-text-muted);
+}
+
+.a5-card__action {
+    padding-top: 18px;
+}
+
+.a5-card__btn {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--slab-accent);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.a5-card[data-pressed='true'] .a5-card__btn {
+    background: #4338ca;
+    transform: scale(0.93);
+    box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.2);
+}
+
+.a5-compare {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--slab-line);
+    border-radius: 12px;
+    background: var(--slab-surface-2);
+}
+
+.a5-compare__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slab-text-muted);
+}
+
+.a5-card .a5-compare__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.a5-compare__nums {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.a5-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.7s var(--ease), opacity 0.45s ease;
+}
+
+.a5-collapse[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.a5-collapse__inner {
+    min-height: 0;
+    overflow: hidden;
+}

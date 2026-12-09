@@ -1,0 +1,470 @@
+/* Act 5 — 내세울 점 and 개선 기록. Tokens come from .home (home.css); every rule hangs off .a5-*. */
+
+.a5 {
+    background: var(--night);
+}
+
+.a5-wrap {
+    width: min(1120px, calc(100% - 40px));
+    height: 100%;
+    margin: 0 auto;
+}
+
+@media (min-width: 1100px) {
+    /* The wide side margins frame the scene on desktop. */
+    .a5-wrap {
+        width: min(1120px, calc(100% - 300px));
+    }
+}
+
+/* Scene 1: 내세울 점 -------------------------------------------------------- */
+
+.a5-use__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+}
+
+.a5-use__copy .t-display {
+    font-size: var(--display-split);
+}
+
+.a5-use__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.a5-use__body {
+    max-width: 24em;
+}
+
+.a5-drum {
+    position: relative;
+    height: 100%;
+    perspective: 1400px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 12%, #000 34%, #000 70%, transparent 94%);
+    mask-image: linear-gradient(to bottom, transparent 12%, #000 34%, #000 70%, transparent 94%);
+}
+
+.a5-drum__ticks {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translateY(-50%);
+}
+
+.a5-drum__ticks span {
+    display: block;
+    width: 2px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--faint);
+    transition: height 0.5s var(--ease), background-color 0.3s ease;
+}
+
+.a5-drum__ticks span[data-on='true'] {
+    height: 40px;
+    background: var(--indigo-soft);
+}
+
+.a5-quote {
+    position: absolute;
+    left: 34px;
+    right: 0;
+    top: 50%;
+    transform: translate3d(0, -50%, 0);
+    transform-origin: 0% 50%;
+    will-change: transform, opacity;
+}
+
+.a5-quote__text {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 60px);
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
+    color: var(--on-night);
+    text-wrap: balance;
+}
+
+.a5-quote__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 26px;
+    opacity: calc(var(--a5-near, 1) * var(--a5-near, 1));
+}
+
+.a5-quote__stat {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.a5-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-night);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.a5-copy:hover {
+    color: var(--muted);
+}
+
+.a5-copy:focus-visible {
+    outline: 2px solid var(--on-night);
+    outline-offset: 3px;
+}
+
+.a5-copy:disabled {
+    pointer-events: none;
+}
+
+.a5-copy[data-copied='true'] {
+    color: var(--muted);
+}
+
+/* Scene 2: 개선 기록 -------------------------------------------------------- */
+
+/* Desktop: the scene overlaps the tail of 내세울 점's pin, so its heading arrives as the last sentence leaves. */
+@media (min-width: 900px) {
+    .a5-rec {
+        margin-top: -25vh;
+    }
+}
+
+.a5-rec__layout {
+    display: flex;
+    flex-direction: column;
+    /* Headline pinned to the top, rail to the bottom: the card grows upward and nothing else moves. */
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(92px, 13vh, 128px) 0 clamp(20px, 4vh, 44px);
+    box-sizing: border-box;
+}
+
+.a5-rec__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 16px clamp(32px, 5vw, 72px);
+}
+
+.a5-rec__head {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.a5-rec__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 30em;
+}
+
+.a5-rec__swap {
+    display: grid;
+}
+
+.a5-swap {
+    grid-area: 1 / 1;
+    transition: opacity 0.5s ease, transform 0.7s var(--ease);
+}
+
+.a5-swap[data-show='false'] {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+}
+
+.home .a5-honesty {
+    color: var(--on-night);
+    font-weight: 500;
+}
+
+.a5-track {
+    position: relative;
+}
+
+.a5-rec__hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.a5-mover {
+    width: min(420px, 100%);
+    will-change: transform;
+}
+
+.a5-rail {
+    position: relative;
+    height: 56px;
+    margin-top: 36px;
+}
+
+.a5-rail__line,
+.a5-rail__stops {
+    position: absolute;
+    left: var(--a5-inset, 22px);
+    right: var(--a5-inset, 22px);
+}
+
+.a5-rail__line {
+    top: 7px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.a5-rail__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--indigo);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+
+/* The stem that ties the card to its place on the rail. */
+.a5-rail__marker {
+    position: absolute;
+    left: calc(var(--a5-inset, 22px) - 1px);
+    top: -36px;
+    width: 2px;
+    height: 44px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.a5-rail[data-live='true'] .a5-rail__marker {
+    opacity: 1;
+}
+
+.a5-rail__stops {
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.a5-stop {
+    position: absolute;
+    left: var(--x);
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(-50%);
+}
+
+.a5-stop__dot {
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-radius: 50%;
+    background: var(--night);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.a5-stop[data-reached='true'] .a5-stop__dot {
+    border-color: var(--indigo);
+    background: var(--indigo);
+}
+
+.a5-stop__label {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--faint);
+    transition: color 0.3s ease;
+}
+
+.a5-stop[data-reached='true'] .a5-stop__label {
+    color: var(--muted);
+}
+
+.a5-stop[data-current='true'] .a5-stop__label {
+    color: var(--on-night);
+}
+
+/* Mobile --------------------------------------------------------------------- */
+
+@media (max-width: 899px) {
+    .a5-use__grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 88px;
+        box-sizing: border-box;
+    }
+
+    .a5-use__copy {
+        gap: 12px;
+    }
+
+    .a5-quote {
+        left: 22px;
+    }
+
+    .a5-quote__meta {
+        margin-top: 16px;
+    }
+
+    .a5-rec__layout {
+        justify-content: flex-start;
+        gap: 22px;
+        padding-top: 84px;
+    }
+
+    .a5-rec__top {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .a5-rec__head {
+        gap: 12px;
+    }
+
+    .a5-rail {
+        margin-top: 28px;
+    }
+
+    .a5-rail__marker {
+        top: -28px;
+        height: 36px;
+    }
+
+    .a5-stop__label {
+        font-size: 11.5px;
+    }
+
+    /* The end stops sit near the screen edges: anchor their labels inward. */
+    .a5-stop:first-child {
+        align-items: flex-start;
+        transform: translateX(-8px);
+    }
+
+    .a5-stop:last-child {
+        align-items: flex-end;
+        transform: translateX(calc(-100% + 8px));
+    }
+
+    .a5-card {
+        padding: 16px 16px 18px 18px;
+    }
+}
+
+/* Short viewports (1280×720 and similar): tighten the card so the rail stays on screen. */
+@media (max-height: 800px) {
+    .a5-rec__layout {
+        gap: 14px;
+    }
+
+    .a5-card {
+        padding-top: 14px;
+        padding-bottom: 16px;
+    }
+
+    .a5-card__head {
+        margin-bottom: 8px;
+    }
+
+    .a5-card[data-record='true'] .a5-field {
+        padding: 6px 0;
+    }
+
+    .a5-field__value {
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+
+    .a5-compare {
+        margin-top: 6px;
+        padding: 8px 12px;
+    }
+
+    .a5-rail {
+        height: 46px;
+        margin-top: 26px;
+    }
+
+    .a5-rail__marker {
+        top: -26px;
+        height: 34px;
+    }
+}
+
+/* Short phones (360×640): the headline gives way to the card; the honest line still closes the scene. */
+@media (max-width: 899px) and (max-height: 760px) {
+    .a5-rec__layout {
+        gap: 12px;
+        padding-top: 80px;
+    }
+
+    .a5-rec__swap .a5-swap:first-child,
+    .a5-rec__hint .t-caption,
+    .a5-rec[data-phase='record'] .a5-rec__head .t-display,
+    .a5-rec[data-phase='record'] .a5-rec__swap,
+    .a5-rec[data-phase='close'] .a5-rec__head {
+        display: none;
+    }
+
+    .a5-card[data-record='false'] .a5-field--lead .a5-field__value {
+        font-size: 16px;
+    }
+}
+
+/* Reduced motion: no rolls or flights; states cross-fade. -------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .a5-quote {
+        transition: opacity 0.4s ease;
+    }
+
+    .a5-roll__item {
+        transform: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .a5-roll__item[aria-hidden='true'] {
+        opacity: 0;
+    }
+
+    .a5-card__btn,
+    .a5-status,
+    .a5-swap,
+    .a5-card__icon > * {
+        transform: none !important;
+    }
+
+    .a5-collapse {
+        transition: opacity 0.3s ease;
+    }
+}

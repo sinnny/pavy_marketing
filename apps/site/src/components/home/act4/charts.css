@@ -1,0 +1,486 @@
+/* Movers and trend charts. The dots are on the canvas; this is the frame around them. */
+
+/* Above the dot canvas: solid bars cover their dots as they solidify, the evidence card covers both. */
+.vs-charts {
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Desktop: starts a 72 px gap right of the chart copy (vs-copy--charts) and takes the rest, centred past 880 px. */
+.rv-chart {
+    position: absolute;
+    left: calc(max(48px, 7vw) + min(400px, 30vw) + 72px);
+    right: max(48px, 6vw);
+    max-width: 880px;
+    margin-inline: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+}
+
+.rv-chart[data-live='true'] {
+    pointer-events: auto;
+}
+
+.rv-chart__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.home .rv-chart__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--on-night);
+}
+
+/* Movers ------------------------------------------------------------------ */
+
+/* Rows and bars scale down on short laptop screens (900 px tall: 59 / 28 px; 720 px: 48 / 22 px). */
+.rv-movers {
+    --label-w: 176px;
+    --row-h: clamp(40px, 6.6vh, 60px);
+    --bar-h: clamp(16px, 3.1vh, 28px);
+}
+
+.rv-movers__axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-left: var(--label-w);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.rv-movers__rows {
+    position: relative;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rv-movers__rows::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: calc(var(--label-w) + (100% - var(--label-w)) / 2);
+    width: 1px;
+    background: var(--hairline);
+}
+
+.rv-movers__row {
+    position: relative;
+    opacity: 0;
+}
+
+.rv-movers__hit {
+    display: grid;
+    grid-template-columns: var(--label-w) 1fr;
+    align-items: center;
+    width: 100%;
+    height: var(--row-h);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: default;
+}
+
+.rv-movers__hit:focus-visible {
+    outline: 2px solid var(--on-night);
+    outline-offset: 2px;
+}
+
+.rv-movers__label {
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgba(245, 245, 247, 0.78);
+    transition: color 0.2s ease;
+}
+
+.rv-movers__row.is-active .rv-movers__label {
+    color: var(--on-night);
+}
+
+.rv-movers__hit {
+    transition: opacity 0.25s ease;
+}
+
+.rv-movers__rows:has(.is-active) .rv-movers__row:not(.is-active) .rv-movers__hit {
+    opacity: 0.4;
+}
+
+.rv-movers__track {
+    position: relative;
+    height: 100%;
+}
+
+.rv-movers__solid {
+    position: absolute;
+    top: 50%;
+    width: calc(var(--len) * var(--span-scale, 1));
+    min-width: 3px;
+    height: var(--bar-h);
+    margin-top: calc(var(--bar-h) / -2);
+    opacity: 0;
+}
+
+.rv-movers__solid--down {
+    right: 50%;
+    border-radius: 4px 0 0 4px;
+    background: rgba(214, 216, 230, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(214, 216, 230, 0.9);
+}
+
+.rv-movers__solid--up {
+    left: 50%;
+    border-radius: 0 4px 4px 0;
+    background: rgba(165, 180, 252, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(165, 180, 252, 0.95);
+}
+
+/* Translucent fill and a 1 px edge: the review dots underneath stay visible as the bar's texture. */
+.rv-movers__solid.is-uncertain {
+    background: rgba(165, 180, 252, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(165, 180, 252, 0.5);
+}
+
+.rv-movers__out {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translateY(-50%);
+    white-space: nowrap;
+}
+
+.rv-movers__solid--down .rv-movers__out {
+    right: calc(100% + 10px);
+}
+
+.rv-movers__solid--up .rv-movers__out {
+    left: calc(100% + 10px);
+}
+
+.rv-movers__value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--on-night);
+}
+
+.rv-movers__tag {
+    padding: 3px 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.rv-card {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% - 2px);
+    left: var(--label-w);
+    width: min(400px, calc(100% - var(--label-w)));
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.rv-card--up {
+    top: auto;
+    bottom: calc(100% - 2px);
+}
+
+.rv-card__quote {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.rv-card__meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+.rv-card__note {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(20, 22, 40, 0.08);
+    font-size: 12px;
+    color: var(--indigo-deep);
+}
+
+/* Trend ------------------------------------------------------------------- */
+
+.rv-trend__plot {
+    position: relative;
+    height: clamp(200px, 40vh, 360px);
+    margin-top: 22px;
+}
+
+.rv-trend__shade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 0 10px 0 0;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.16);
+    opacity: 0;
+}
+
+.rv-trend__base {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--hairline);
+}
+
+.rv-trend__ref {
+    position: absolute;
+    height: 0;
+    border-top: 1px dashed rgba(245, 245, 247, 0.32);
+    opacity: 0;
+}
+
+.rv-trend__ref.is-strong {
+    border-top-color: var(--indigo-soft);
+}
+
+.rv-trend__ref-label {
+    position: absolute;
+    bottom: 5px;
+    left: 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.rv-trend__shade-label {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.rv-trend__months {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--muted);
+}
+
+.rv-trend__months .is-recent {
+    color: var(--on-night);
+}
+
+.rv-trend__year {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.rv-trend__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 16px 0 0;
+    padding: 9px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--on-night);
+    opacity: 0;
+}
+
+.rv-trend__chip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818cf8;
+}
+
+/* Chart copy (left, under the companion pearl) ------------------------------ */
+
+/* Left edge matches copyLeft() in stage.ts. */
+.vs-copy--charts {
+    left: max(48px, 7vw);
+    top: 50%;
+    width: min(400px, 30vw);
+    transform: translateY(-46%);
+}
+
+.home .vs-copy--charts .t-display {
+    font-size: var(--display-split);
+}
+
+@media (min-width: 1100px) {
+    .vs-copy--charts {
+        left: max(136px, 9vw);
+    }
+
+    .rv-chart {
+        left: calc(max(136px, 9vw) + min(400px, 30vw) + 72px);
+    }
+}
+
+@media (max-width: 899px) {
+    .rv-chart {
+        left: 16px;
+        right: 16px;
+        max-width: none;
+        top: max(300px, calc(50svh - 64px));
+        transform: none;
+    }
+
+    .rv-movers {
+        --label-w: 124px;
+        --row-h: 40px;
+        --bar-h: 16px;
+        --span-scale: 0.72;
+    }
+
+    .rv-movers__axis {
+        margin-top: 12px;
+        padding-left: 0;
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+
+    .rv-movers__label {
+        font-size: 14px;
+    }
+
+    .rv-movers__value {
+        font-size: 14px;
+    }
+
+    .rv-movers__tag {
+        padding: 2px 6px;
+        font-size: 11px;
+    }
+
+    .rv-card {
+        left: 0;
+        width: 100%;
+    }
+
+    .rv-trend__plot {
+        height: clamp(180px, 30svh, 260px);
+        margin-top: 14px;
+    }
+
+    .rv-trend__months {
+        font-size: 10.5px;
+    }
+
+    .rv-trend__year {
+        font-size: 9.5px;
+    }
+
+    .rv-trend__chip {
+        margin-top: 12px;
+        font-size: 13px;
+    }
+
+    .vs-copy--charts {
+        left: 20px;
+        right: 76px;
+        top: 96px;
+        width: auto;
+        transform: none;
+    }
+
+    .vs-copy--charts .ui-beat {
+        gap: 12px;
+    }
+
+    .home .vs-copy--charts .t-display {
+        font-size: 30px;
+    }
+
+    .home .vs-copy--charts .t-body {
+        font-size: 15px;
+        line-height: 1.55;
+    }
+}
+
+/* Short phones: the chart keeps its room; the chart beats drop their body line. */
+@media (max-width: 899px) and (max-height: 720px) {
+    .rv-chart {
+        top: 214px;
+    }
+
+    .home .vs-copy--charts .t-display {
+        font-size: 26px;
+    }
+
+    .vs-copy--charts .ui-beat__body {
+        display: none;
+    }
+
+    .rv-movers {
+        --row-h: 30px;
+        --bar-h: 12px;
+    }
+
+    .rv-trend__plot {
+        height: 200px;
+    }
+}
+
+/* Narrow phones: shorter bars so the value and the uncertainty tag stay inside the screen. */
+@media (max-width: 380px) {
+    .rv-movers {
+        --label-w: 118px;
+        --span-scale: 0.6;
+    }
+
+    .rv-movers__label {
+        font-size: 12.5px;
+    }
+
+    .rv-movers__tag {
+        padding: 2px 5px;
+        font-size: 10.5px;
+    }
+
+    /* The uncertainty tag goes under its value so it stays inside the screen. */
+    .rv-movers__out {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+}

@@ -1,0 +1,375 @@
+/* Product page likeness: a dark fragrance store led by its photographs. Scoped to .lk-* classes; tokens come
+   from likeness.css. Near-black surface, off-white type, hairlines rather than boxes. */
+
+.lk-page {
+    --lk-p-ink: #f5f5f7;
+    --lk-p-body: #d2d2d7;
+    --lk-p-mute: #a1a1a6;
+    --lk-p-hair: #232326;
+    --lk-p-surface: #0b0b0c;
+    /* State marks (active frame, reading line) use the dark-mode accent; #4f46e5 sinks into the near-black. */
+    --lk-p-mark: #818cf8;
+    --lk-p-gutter: 22px;
+    width: 100%;
+    background: var(--lk-p-surface);
+    color: var(--lk-p-ink);
+    font-size: 13px;
+    container-type: inline-size;
+}
+
+.lk-p-bar {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    height: 46px;
+    padding: 0 var(--lk-p-gutter);
+    color: var(--lk-p-mute);
+}
+
+.lk-p-bar__name {
+    color: var(--lk-p-ink);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-align: center;
+}
+
+.lk-p-bar__icons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+/* Photographs ------------------------------------------------------------- */
+
+.lk-p-photo {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: #000;
+}
+
+.lk-p-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Studio-black photographs melt into the page surface at both ends instead of cutting a box. */
+.lk-p-photo--melt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--lk-p-surface), transparent 7%, transparent 90%, var(--lk-p-surface));
+    pointer-events: none;
+}
+
+.lk-p-count {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    z-index: 1;
+    color: rgba(245, 245, 247, 0.38);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    font-variant-numeric: tabular-nums;
+}
+
+.lk-p-photo--band {
+    aspect-ratio: 5 / 4;
+}
+
+.lk-p-photo--band img {
+    object-position: center 56%;
+    /* The box was shot on mid-grey; pull its backdrop down to the page surface so it melts like the others. */
+    filter: brightness(0.48) contrast(1.08);
+}
+
+/* Buy box ----------------------------------------------------------------- */
+
+.lk-p-info {
+    display: flex;
+    flex-direction: column;
+    padding: 24px var(--lk-p-gutter) 32px;
+}
+
+.lk-p-brand,
+.lk-p-kicker,
+.lk-p-latin {
+    color: var(--lk-p-mute);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+}
+
+.lk-p-name {
+    margin-top: 12px;
+    color: var(--lk-p-ink);
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.lk-p-latin {
+    margin-top: 6px;
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+}
+
+.lk-p-block {
+    border-radius: 4px;
+    outline: 1.5px solid transparent;
+    outline-offset: 6px;
+    transition: outline-color 0.3s ease, background-color 0.3s ease;
+}
+
+.lk-p-block[data-active='true'] {
+    outline-color: var(--lk-p-mark);
+    background-color: rgba(129, 140, 248, 0.08);
+}
+
+.lk-p-price {
+    margin-top: 18px;
+    align-self: flex-start;
+    color: var(--lk-p-ink);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.lk-p-rating {
+    margin-top: 6px;
+    color: var(--lk-p-mute);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.lk-p-options {
+    margin-top: 26px;
+}
+
+.lk-p-opt {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: center;
+}
+
+.lk-p-label {
+    color: var(--lk-p-mute);
+    font-size: 11.5px;
+    font-weight: 400;
+}
+
+.lk-p-vols {
+    display: flex;
+    gap: 26px;
+}
+
+.lk-p-vol {
+    padding: 6px 0 5px;
+    border-bottom: 1px solid transparent;
+    color: var(--lk-p-mute);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.lk-p-vol.is-on {
+    border-bottom-color: var(--lk-p-ink);
+    color: var(--lk-p-ink);
+}
+
+.lk-p-buy {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.lk-p-buy span {
+    display: grid;
+    height: 46px;
+    place-items: center;
+    border: 1px solid #3a3a3e;
+    color: var(--lk-p-ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+
+.lk-p-buy .is-primary {
+    border-color: var(--lk-p-ink);
+    background: var(--lk-p-ink);
+    color: var(--lk-p-surface);
+}
+
+/* The divider sits outside the read block, clear of the active frame's 6px offset. */
+.lk-p-rule {
+    width: 100%;
+    height: 0;
+    margin: 28px 0 16px;
+    border: 0;
+    border-top: 1px solid var(--lk-p-hair);
+}
+
+.lk-p-ship {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    color: var(--lk-p-body);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+/* Detail ------------------------------------------------------------------ */
+
+.lk-p-tabs {
+    display: flex;
+    gap: 24px;
+    padding: 0 var(--lk-p-gutter);
+    border-top: 1px solid var(--lk-p-hair);
+    border-bottom: 1px solid var(--lk-p-hair);
+}
+
+.lk-p-tabs span {
+    padding: 14px 0 12px;
+    color: var(--lk-p-mute);
+    font-size: 12px;
+}
+
+.lk-p-tabs .is-on {
+    color: var(--lk-p-ink);
+    box-shadow: inset 0 -1px 0 var(--lk-p-ink);
+}
+
+.lk-p-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 0 0 40px;
+}
+
+.lk-p-story {
+    padding: 48px var(--lk-p-gutter) 0;
+}
+
+.lk-p-story__title {
+    margin: 14px 0 26px;
+    color: var(--lk-p-ink);
+    font-size: 21px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+}
+
+.lk-p-desc p {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--lk-p-hair);
+    color: var(--lk-p-body);
+    font-size: 12.5px;
+}
+
+.lk-p-desc p:last-child {
+    border-bottom: 1px solid var(--lk-p-hair);
+}
+
+.lk-p-desc b {
+    width: 44px;
+    flex: none;
+    color: var(--lk-p-mute);
+    font-weight: 400;
+}
+
+.lk-p-caption {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 14px var(--lk-p-gutter) 0;
+    color: var(--lk-p-body);
+    font-size: 11.5px;
+}
+
+/* The image panel would paint over an outline, so the frame is an overlay drawn on top of it. */
+.lk-p-imgblock {
+    position: relative;
+    border-radius: 0;
+}
+
+.lk-p-imgblock::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 2px solid transparent;
+    transition: border-color 0.3s ease;
+    pointer-events: none;
+}
+
+.lk-p-imgblock[data-active='true'] {
+    outline-color: transparent;
+    background-color: transparent;
+}
+
+.lk-p-imgblock[data-active='true']::after {
+    border-color: var(--lk-p-mark);
+}
+
+.lk-p-seller {
+    margin: 0 var(--lk-p-gutter);
+}
+
+.lk-p-seller__title {
+    color: var(--lk-p-ink);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.lk-p-seller dl {
+    margin: 14px 0 0;
+    border-bottom: 1px solid var(--lk-p-hair);
+}
+
+.lk-p-seller dl > div {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    padding: 11px 0;
+    border-top: 1px solid var(--lk-p-hair);
+    font-size: 12px;
+}
+
+.lk-p-seller dt {
+    color: var(--lk-p-mute);
+}
+
+.lk-p-seller dd {
+    margin: 0;
+    color: var(--lk-p-body);
+}
+
+/* Desktop store: photograph left, buy box right. */
+@container (min-width: 720px) {
+    .lk-page {
+        --lk-p-gutter: 40px;
+    }
+
+    .lk-p-hero {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        align-items: start;
+    }
+
+    .lk-p-info {
+        padding: 48px;
+    }
+
+    .lk-p-detail {
+        width: 100%;
+        max-width: 620px;
+        margin: 0 auto;
+    }
+}

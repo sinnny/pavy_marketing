@@ -1,0 +1,432 @@
+/* Act 6 — the install card inside the console likeness. Light product surface, drawn after the admin's
+   연동 및 SDK and 제품 페이지 screens. Scroll writes --a6-in / --a6-reveal / --a6-collapse / --a6-fade and data-*. */
+
+.a6-card {
+    --a6-ink: #0f172a;
+    --a6-muted: #64748b;
+    --a6-faint: #94a3b8;
+    --a6-line: #e2e8f0;
+    --a6-line-soft: #f1f5f9;
+    --a6-accent: #4f46e5;
+    --a6-accent-50: #eef2ff;
+    --a6-ok: #15803d;
+    --a6-ok-bg: #f0fdf4;
+    --a6-ok-line: #bbf7d0;
+    flex: none;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--a6-line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--a6-ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.a6-card__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: a6-head-in 0.5s var(--ease, ease) both;
+}
+
+.a6-card__icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--a6-accent);
+}
+
+.a6-card__title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.a6-card__desc {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--a6-muted);
+}
+
+.a6-body {
+    position: relative;
+    height: 360px;
+}
+
+.a6-layer {
+    position: absolute;
+    inset: 0;
+}
+
+/* Fan-in helpers: --a6-in goes 0 → 1 with scroll. */
+.a6-in {
+    opacity: var(--a6-in, 0);
+    transform: translate3d(0, calc((1 - var(--a6-in, 0)) * 8px), 0);
+}
+
+/* Step 1: domain field ------------------------------------------------------ */
+
+.a6-domain {
+    z-index: 2;
+    bottom: auto;
+}
+
+.a6-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 6px 0 14px;
+    border: 1px solid var(--a6-line);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.a6-card[data-step='0'] .a6-field {
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 3px var(--a6-accent-50);
+}
+
+.a6-field__globe {
+    flex: none;
+    color: var(--a6-faint);
+}
+
+.a6-field__ph {
+    margin-left: -9px;
+    color: var(--a6-faint);
+}
+
+.a6-field[data-filled='true'] .a6-field__ph {
+    display: none;
+}
+
+.a6-field__value {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
+    white-space: pre;
+}
+
+.a6-caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 17px;
+    margin-left: 1px;
+    background: var(--a6-accent);
+    animation: a6-blink 1s steps(2, start) infinite;
+}
+
+.a6-card:not([data-step='0']) .a6-domain .a6-caret,
+.a6-card:not([data-step='2']) .a6-caret--code {
+    visibility: hidden;
+}
+
+.a6-field__add {
+    display: grid;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    place-items: center;
+    border-radius: 10px;
+    background: #a5b4fc;
+    color: #fff;
+    transition: background-color 0.3s ease;
+}
+
+.a6-field[data-filled='true'] .a6-field__add {
+    background: var(--a6-accent);
+}
+
+.a6-hint {
+    margin: 8px 2px 0;
+    font-size: 12px;
+    color: var(--a6-muted);
+}
+
+.a6-found {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin-top: 14px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--a6-accent-50);
+    color: var(--a6-accent);
+    font-size: 13.5px;
+}
+
+.a6-found span {
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.a6-found b {
+    margin-left: auto;
+    font-weight: 700;
+}
+
+/* Step 2: the list fans out from under the found line ------------------------ */
+
+/* Empty table rows waiting under the field; each fades as its real row lands on it. */
+.a6-skels {
+    position: absolute;
+    inset: 0 0 auto;
+}
+
+.a6-skel {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 0.8fr) minmax(0, 1fr) 66px;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--a6-line-soft);
+    opacity: calc(1 - var(--a6-in, 0));
+}
+
+.a6-skel i {
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--a6-line-soft) 0%, #e8edf4 50%, var(--a6-line-soft) 100%) 0 0 / 200% 100%;
+    animation: a6-shimmer 1.6s linear infinite;
+}
+
+.a6-skel i:first-child {
+    grid-column: 2;
+}
+
+.a6-skel i:last-child {
+    width: 70%;
+}
+
+/* Opaque, and each row under the one before it, so the rows slide out from under each other like a deck. */
+.a6-row {
+    position: relative;
+    z-index: calc(10 - var(--a6-i, 1));
+    background: #fff;
+}
+
+.a6-list {
+    z-index: 1;
+    top: 132px;
+}
+
+.a6-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.15fr) 66px;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--a6-line-soft);
+    font-size: 13px;
+}
+
+.a6-fan {
+    opacity: var(--a6-in, 0);
+    transform: translate3d(0, calc((1 - var(--a6-in, 0)) * var(--a6-i, 1) * -38px), 0);
+}
+
+.a6-row__num {
+    color: var(--a6-faint);
+}
+
+.a6-row__title,
+.a6-row__url,
+.a6-check__site small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.a6-row__title {
+    font-weight: 600;
+}
+
+.a6-row__url {
+    justify-self: start;
+    max-width: 100%;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: var(--a6-muted);
+    font-size: 12px;
+}
+
+.a6-status,
+.a6-badge {
+    justify-self: end;
+}
+
+.a6-status__wait,
+.a6-status__ok,
+.a6-badge__wait,
+.a6-badge__ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.a6-status__wait,
+.a6-badge__wait {
+    background: var(--a6-line-soft);
+    color: var(--a6-muted);
+}
+
+.a6-status__wait svg,
+.a6-badge__wait svg {
+    animation: a6-spin 1.4s linear infinite;
+}
+
+.a6-status__ok,
+.a6-badge__ok {
+    border: 1px solid var(--a6-ok-line);
+    background: var(--a6-ok-bg);
+    color: var(--a6-ok);
+    animation: a6-pop 0.4s var(--ease, ease) both;
+}
+
+.a6-row[data-done='false'] .a6-status__ok,
+.a6-row[data-done='true'] .a6-status__wait,
+.a6-check__row[data-detected='false'] .a6-badge__ok,
+.a6-check__row[data-detected='true'] .a6-badge__wait {
+    display: none;
+}
+
+.a6-indexed {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    color: var(--a6-ok);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+@keyframes a6-blink {
+    to {
+        visibility: hidden;
+    }
+}
+
+@keyframes a6-shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes a6-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes a6-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+@keyframes a6-head-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+}
+
+/* Phones: four rows, no URL column, no hint line. */
+@media (max-width: 899px) {
+    .a6-card {
+        padding: 14px 14px 16px;
+    }
+
+    .a6-body {
+        height: 296px;
+    }
+
+    .a6-card__head {
+        align-items: center;
+    }
+
+    .a6-card__desc,
+    .a6-hint {
+        display: none;
+    }
+
+    .a6-list {
+        top: 106px;
+    }
+
+    .a6-row {
+        grid-template-columns: 22px minmax(0, 1fr) 62px;
+    }
+
+    .a6-skel {
+        grid-template-columns: 22px minmax(0, 1fr) 62px;
+    }
+
+    .a6-skel i:nth-child(2),
+    .a6-skel:nth-child(5),
+    .a6-row__url,
+    .a6-row:nth-child(6) {
+        display: none;
+    }
+
+    .a6-code__note,
+    .a6-code__foot {
+        display: none;
+    }
+
+    .a6-code__pre {
+        padding: 56px 18px 20px;
+        font-size: 13px;
+    }
+
+    .a6-check__row {
+        padding: 0 12px;
+    }
+}
+
+/* Reduced motion: no roll, fold or fan; each step's state cross-fades in. */
+@media (prefers-reduced-motion: reduce) {
+    .a6-in,
+    .a6-fan,
+    .a6-preview,
+    .a6-preview__launcher {
+        transform: none;
+    }
+
+    .a6-in,
+    .a6-fan,
+    .a6-preview,
+    .a6-code,
+    .a6-check {
+        transition: opacity 0.4s ease;
+    }
+
+    .a6-code {
+        clip-path: inset(0 round 12px);
+        opacity: calc(var(--a6-reveal, 0) * (1 - var(--a6-fade, 0)));
+    }
+
+    .a6-card__head,
+    .a6-skel i,
+    .a6-status__ok,
+    .a6-badge__ok,
+    .a6-status__wait svg,
+    .a6-badge__wait svg,
+    .a6-caret {
+        animation: none;
+    }
+}

@@ -1,0 +1,284 @@
+/* Review stage layers (stage-1 engine). Tokens come from .home in home.css. */
+
+/* Stage ---------------------------------------------------------------- */
+
+.voice-stage {
+    position: relative;
+    height: 660vh;
+}
+
+.voice-stage--static {
+    height: auto;
+}
+
+.vs-viewport {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    /* Horizontal drags turn the map pearl; vertical swipes still scroll the page. */
+    touch-action: pan-y;
+}
+
+.vs-viewport.can-grab {
+    cursor: grab;
+}
+
+.vs-viewport.is-grabbing {
+    cursor: grabbing;
+}
+
+.vs-viewport.is-grabbing * {
+    user-select: none;
+}
+
+.voice-stage--static .vs-viewport {
+    position: relative;
+    min-height: 640px;
+}
+
+.vs-layer {
+    position: absolute;
+    inset: 0;
+}
+
+.vs-bg {
+    background: var(--night);
+}
+
+.vs-pearl {
+    z-index: 1;
+    pointer-events: none;
+}
+
+.vs-dots {
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Review sentences ------------------------------------------------------ */
+
+.vs-voices {
+    z-index: 3;
+    pointer-events: none;
+}
+
+.vs-voice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 16px;
+    will-change: transform;
+}
+
+.vs-voice[data-ring='1'] {
+    font-size: 15px;
+}
+
+.vs-voice[data-ring='2'] {
+    font-size: 14px;
+}
+
+.vs-voice__text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--on-night);
+    visibility: hidden;
+    opacity: 0;
+    transition: color 0.4s ease;
+}
+
+.vs-voice[data-ring='2'] .vs-voice__text {
+    filter: blur(0.6px);
+}
+
+.home .vs-mono {
+    filter: grayscale(1);
+}
+
+.vs-voice[data-ring='2'] .vs-voice__text.vs-mono {
+    filter: grayscale(1) blur(0.6px);
+}
+
+.vs-meta {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font: 500 11.5px/1 var(--sans);
+    letter-spacing: -0.005em;
+    color: rgba(245, 245, 247, 0.78);
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.vs-voice__dot {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.vs-voice__dot::after {
+    content: '';
+    position: absolute;
+    inset: 3.6px;
+    border-radius: 50%;
+    background: rgba(20, 22, 40, 0.72);
+    transition: background 0.3s ease, opacity 0.3s ease;
+}
+
+.vs-voice.is-active .vs-voice__dot::after {
+    background: var(--indigo-deep);
+}
+
+.vs-voice.is-muted .vs-voice__dot::after {
+    opacity: 0.25;
+}
+
+.is-map .vs-voice__dot {
+    pointer-events: auto;
+}
+
+.vs-voice:has(.vs-voice__dot:hover) {
+    z-index: 10;
+}
+
+.vs-voice__card {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: max-content;
+    max-width: 260px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.35s var(--ease), visibility 0.2s;
+    pointer-events: none;
+}
+
+.vs-voice__dot:hover + .vs-voice__card {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.vs-voice__card-text {
+    font: 500 14px/1.45 var(--sans);
+}
+
+.vs-voice__card-meta {
+    font: 500 12px/1.3 var(--sans);
+    color: var(--ink-muted);
+}
+
+/* Map pills and quote ---------------------------------------------------- */
+
+.vs-pills {
+    z-index: 4;
+    pointer-events: none;
+}
+
+.vs-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font: 500 13px/1 var(--sans);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(20, 22, 40, 0.14);
+    visibility: hidden;
+    opacity: 0;
+    transform-origin: 9px 50%;
+}
+
+.vs-pill__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--indigo);
+}
+
+.vs-pill__count {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.vs-quote {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: 280px;
+    margin: 0;
+    padding: 14px 16px 13px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.vs-quote__text {
+    margin: 0;
+    font: 500 15px/1.55 var(--sans);
+    letter-spacing: -0.01em;
+}
+
+.vs-quote__meta {
+    margin-top: 6px;
+    font: 500 12.5px/1.4 var(--sans);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899px) {
+    .vs-voice {
+        font-size: 15px;
+    }
+
+    .vs-voice[data-ring='1'] {
+        font-size: 14px;
+    }
+
+    .vs-quote {
+        width: min(300px, calc(100vw - 40px));
+    }
+}

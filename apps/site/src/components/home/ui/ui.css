@@ -1,0 +1,247 @@
+/* Shared primitives. Tokens come from .home in home.css. */
+
+/* Pinned ------------------------------------------------------------------ */
+
+.ui-pinned {
+    position: relative;
+}
+
+.ui-pinned__view {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Mask: a line slides through a clip that hugs its text. ---------------- */
+
+.ui-mask {
+    display: block;
+    overflow: hidden;
+    /* Room for descenders and the blur's edge without moving the layout. */
+    padding: 0.06em 0 0.12em;
+    margin: -0.06em 0 -0.12em;
+}
+
+/* BeatCopy ---------------------------------------------------------------- */
+
+.ui-beats {
+    display: grid;
+}
+
+.ui-beat {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ui-beat[data-state='active'] {
+    z-index: 1;
+}
+
+.ui-beat:not([data-state='active']) {
+    pointer-events: none;
+}
+
+.ui-beat__title {
+    display: block;
+}
+
+.ui-beat__body {
+    max-width: 30em;
+}
+
+.ui-mask__line {
+    display: block;
+    transform: translate3d(0, 108%, 0);
+    transition: transform 0.6s var(--ease);
+}
+
+.ui-beat__fade {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.4s ease, transform 0.6s var(--ease);
+}
+
+.ui-beat[data-state='past'] .ui-mask__line {
+    transform: translate3d(0, -108%, 0);
+}
+
+.ui-beat[data-state='past'] .ui-beat__fade {
+    transform: translate3d(0, -14px, 0);
+}
+
+/* The entering beat waits for the leaving one, then its lines rise in turn. */
+.ui-beat[data-state='active'] .ui-mask__line,
+.ui-beat[data-state='active'] .ui-beat__fade {
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.5s, 0.95s;
+    transition-delay: calc(160ms + var(--i, 0) * 80ms);
+}
+
+.ui-beat[data-state='active'] .ui-mask__line {
+    transition-duration: 0.95s;
+}
+
+/* Reveal ------------------------------------------------------------------ */
+
+.ui-reveal__item {
+    transform: translate3d(0, 105%, 0);
+    filter: blur(8px);
+    opacity: 0;
+    transition: transform 1s var(--ease), filter 1s var(--ease), opacity 0.6s ease;
+}
+
+.ui-reveal[data-in='true'] .ui-reveal__item {
+    transform: none;
+    filter: blur(0);
+    opacity: 1;
+}
+
+/* ScrollRead -------------------------------------------------------------- */
+
+.ui-read {
+    margin: 0;
+    font-size: clamp(34px, 4.8vw, 72px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--on-night);
+}
+
+.ui-read__line {
+    display: block;
+}
+
+.ui-read__word {
+    opacity: 0.28;
+}
+
+/* Slab -------------------------------------------------------------------- */
+
+.ui-slab {
+    --slab-rx: 0deg;
+    --slab-ry: 0deg;
+    position: relative;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ui-slab__caption {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.ui-slab__stage {
+    position: relative;
+    perspective: 1800px;
+}
+
+.ui-slab__panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--slab-radius);
+    transform: rotateX(var(--slab-rx)) rotateY(var(--slab-ry));
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+}
+
+.ui-slab--light .ui-slab__panel {
+    background: var(--slab-surface);
+    color: var(--slab-text);
+    box-shadow: var(--slab-edge), var(--slab-shadow);
+}
+
+.ui-slab--dark .ui-slab__panel {
+    background: var(--night-2);
+    color: var(--on-night);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--slab-shadow);
+}
+
+/* Buttons: one small white pill for the primary action; every secondary action is a text link with a chevron. */
+
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ui-btn--pill {
+    height: 38px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #000;
+}
+
+.ui-btn--pill.ui-btn--lg {
+    height: 40px;
+    padding: 0 20px;
+}
+
+.ui-btn--pill:hover {
+    background: rgba(255, 255, 255, 0.86);
+}
+
+.ui-btn--ghost {
+    height: 38px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-night);
+}
+
+.ui-btn--ghost:hover {
+    color: var(--muted);
+}
+
+.ui-btn:focus-visible {
+    outline: 2px solid var(--on-night);
+    outline-offset: 3px;
+}
+
+/* Reduced motion: states cross-fade, nothing travels. --------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-mask__line,
+    .ui-beat[data-state='past'] .ui-mask__line,
+    .ui-beat__fade,
+    .ui-beat[data-state='past'] .ui-beat__fade,
+    .ui-reveal__item {
+        transform: none;
+        filter: none;
+    }
+
+    .ui-mask__line {
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+
+    .ui-beat[data-state='active'] .ui-mask__line {
+        opacity: 1;
+        transition: opacity 0.4s ease 0.15s;
+    }
+
+    .ui-reveal__item {
+        opacity: 1;
+        transition: none;
+    }
+}
