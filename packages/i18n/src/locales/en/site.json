@@ -1011,8 +1011,8 @@
   },
   "seo": {
     "home": {
-      "title": "Pavy.ai — AI-Powered Product Recommendation Chatbot for E-Commerce",
-      "description": "No one scrolls to the bottom of your product page. But AI does. Pavy.ai analyzes every detail and answers the moment customers ask."
+      "title": "Pavy.ai — A product page chatbot and Smart CRM",
+      "description": "When a shopper asks on a product page, Pavy reads the detail page and the reviews and answers. Operators see what customers wonder about through top questions, answer sources and review insights."
     },
     "pricing": {
       "title": "Pricing — Simple Plans for Every Business | Pavy.ai",
@@ -1045,6 +1045,258 @@
     "terms": {
       "title": "Terms of Service | Pavy.ai",
       "description": "Read the terms and conditions for using the Pavy.ai platform."
+    }
+  },
+  "home": {
+    "a11ySummary": "Using a fictional store, Ohu Studio, as the example, this page walks through a shopper asking the Pavy chatbot a question on a product page and getting an answer, then an operator understanding customers through conversations, answer sources, top questions, review insights and improvement records.",
+    "nav": {
+      "product": "Product",
+      "pricing": "Pricing",
+      "guide": "Guide",
+      "blog": "Blog",
+      "login": "Log in",
+      "start": "Get started",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "common": {
+      "sampleTag": "Sample data",
+      "sampleStore": "A sample from a fictional store, Ohu Studio.",
+      "shopperView": "Shopper view",
+      "operatorView": "Operator view",
+      "start": "Start for free",
+      "pricing": "See pricing"
+    },
+    "rail": {
+      "ask": "Ask",
+      "read": "Read",
+      "answer": "Answer",
+      "know": "Know",
+      "understand": "Understand",
+      "improve": "Improve",
+      "start": "Start"
+    },
+    "hero": {
+      "eyebrow": "Product page chatbot · Smart CRM",
+      "h1Line1": "Shoppers ask.",
+      "h1Line2": "Operators learn.",
+      "how": "How it works",
+      "topQuestions": "Top Questions",
+      "frequency": "Frequency"
+    },
+    "read": {
+      "eyebrow": "01 · Read",
+      "h2Line1": "The whole detail page,",
+      "h2Line2": "even the text in images.",
+      "body": "Pavy reads the price, options, shipping and description on the product pages you register, plus the text inside detail images. Seller information and reviews are part of what it answers from.",
+      "listTitle": "What Pavy read",
+      "items": {
+        "price": "Price",
+        "options": "Options",
+        "shipping": "Shipping",
+        "description": "Product description",
+        "imageText": "Text in images",
+        "seller": "Seller information",
+        "reviews": "Reviews"
+      },
+      "fromImage": "Read from image",
+      "statusReading": "Recognizing text in images",
+      "statusDone": "Indexed · Ready to answer"
+    },
+    "answer": {
+      "eyebrow": "02 · Answer",
+      "beat1": {
+        "line1": "Ask without leaving",
+        "line2": "the product page.",
+        "body": "Conversations start from the suggested questions you set."
+      },
+      "beat2": {
+        "line1": "Answers only about",
+        "line2": "the product on screen.",
+        "body": "Pavy answers from the product page, seller information and reviews, then offers a follow-up question."
+      },
+      "beat3": {
+        "line1": "If it isn't there,",
+        "line2": "Pavy says so.",
+        "body": "It doesn't guess at anything it can't find in the source material."
+      },
+      "beat4": {
+        "line1": "In your store's",
+        "line2": "colors and voice.",
+        "body": "Set the color, header title, icon and suggested questions. The interface supports Korean, English and Japanese."
+      },
+      "colorLabel": "Main color",
+      "langLabel": "Language"
+    },
+    "operator": {
+      "eyebrow": "03 · Know",
+      "beat1": {
+        "line1": "The same conversation,",
+        "line2": "on the operator side.",
+        "body": "What customers actually asked stays in the conversation. It is kept for 90 days."
+      },
+      "beat2": {
+        "line1": "Every answer",
+        "line2": "keeps its source.",
+        "body": "See whether an answer came from the product page, seller information or reviews. Shoppers don't see this."
+      },
+      "beat3": {
+        "line1": "What they ask most,",
+        "line2": "what Pavy couldn't answer.",
+        "body": "Top questions are ranked by frequency, and unanswered ones are collected separately. You can see what to add to the detail page."
+      },
+      "beat4": {
+        "line1": "How much, and when",
+        "line2": "they ask.",
+        "body": "Follow the flow from page impression to first message, and see when usage peaks."
+      },
+      "conversations": "Conversation Logs",
+      "retention": "Kept: 90 days",
+      "evidence": "Answer sources",
+      "kindPage": "Product page",
+      "kindSeller": "Seller information",
+      "kindReview": "Reviews",
+      "topQuestions": "Top Questions",
+      "unanswered": "Unanswered Questions",
+      "answered": "Answered",
+      "gap": "Gap",
+      "frequency": "Frequency",
+      "occurrences": "Occurrences",
+      "funnel": "Conversion Funnel",
+      "funnelSteps": {
+        "impression": "Page impressions",
+        "click": "Widget clicks",
+        "open": "Chats opened",
+        "firstMessage": "First messages sent"
+      },
+      "peak": "Peak Usage Hours",
+      "dashboard": "Dashboard",
+      "question": "Question",
+      "status": "Status",
+      "conversion": "Conversion",
+      "low": "Low",
+      "high": "High",
+      "detail": "Conversation details",
+      "answerMode": "Answer mode: Standard",
+      "evidenceCount_one": "{{count}} source",
+      "evidenceCount_other": "{{count}} sources",
+      "evidenceNone": "No sources"
+    },
+    "crm": {
+      "eyebrow": "Smart CRM",
+      "line1": "Not a tool for messaging customers.",
+      "line2": "A tool for understanding them.",
+      "body": "After questions come reviews. Pavy reads everything your buyers wrote, all the way through."
+    },
+    "reviews": {
+      "eyebrow": "04 · Understand",
+      "collect": {
+        "line1": "Collect",
+        "line2": "your reviews,",
+        "body": "Pull them in from Crema, AlphaReview, Vreview and SnapReview, or upload a review file.",
+        "file": "Upload a review file"
+      },
+      "movers": {
+        "line1": "See what raises",
+        "line2": "and lowers your rating.",
+        "body": "See how far each topic moves the average rating. Where a difference is uncertain, Pavy says it is uncertain.",
+        "chartTitle": "Stories that move your rating",
+        "down": "Stories pulling the average down",
+        "up": "Stories lifting the average",
+        "uncertain": "Difference uncertain"
+      },
+      "trend": {
+        "line1": "See when",
+        "line2": "things changed.",
+        "body": "Follow monthly ratings and review counts, and the stories that grew in the last 90 days.",
+        "chartTitle": "Recent changes",
+        "recent": "Last 90 days",
+        "previous": "Before",
+        "rising": "Growing stories"
+      },
+      "evidenceNote": "Every number links back to the reviews behind it."
+    },
+    "map": {
+      "eyebrow": "Review insights · Review map",
+      "h2Line1": "One sentence,",
+      "h2Line2": "one dot.",
+      "body": "1,284 reviews have gathered with others that say similar things. Each dot is one review sentence.",
+      "insight": "“Doesn’t last long” stories pull the average rating down the most",
+      "legendLabel": "Reviews by topic",
+      "count": "{{count}}",
+      "footnote": "Sample data from a fictional store, Ohu Studio."
+    },
+    "use": {
+      "eyebrow": "Your strengths",
+      "line1": "Customers' own sentences,",
+      "line2": "ready as copy.",
+      "body": "From the stories that lift your rating, Pavy picks customer sentences worth using as copy.",
+      "copy": "Copy text",
+      "copied": "Copied",
+      "stat": "“{{theme}}” · {{count}} reviews · lifts the average by {{lift}}"
+    },
+    "improve": {
+      "eyebrow": "05 · Improve",
+      "line1": "Fix what you learn,",
+      "line2": "and keep a record.",
+      "body": "Save recommended improvements as records and manage their status from review to applied. After you apply one, compare before and after on the same metric.",
+      "flow": "Evidence → record → apply → compare the same metric",
+      "recommend": "Recommended improvements",
+      "record": "Save as a record",
+      "recordTitle": "Improvement records",
+      "statuses": {
+        "pending": "Pending review",
+        "accepted": "Accepted",
+        "assigned": "Assigned",
+        "inProgress": "In progress",
+        "done": "Applied"
+      },
+      "fields": {
+        "change": "What to change",
+        "hypothesis": "Expected effect (hypothesis)",
+        "reason": "Why this change"
+      },
+      "sample": {
+        "change": "Next to “Lasts 6–8 hours” on the detail page, add how long it lasts in real reviews and how to reapply",
+        "hypothesis": "The share of “doesn’t last long” reviews goes down",
+        "reason": "“Doesn’t last long”: 214 reviews, average 2.91. 30ml buyers: average 3.44"
+      },
+      "compare": "Before-and-after comparison only · not proof of effect",
+      "honesty": "Pavy doesn't call a changed number a result. It simply measures the same metric again.",
+      "basis": "A draft built from the review summary, representative reviews and statistics"
+    },
+    "start": {
+      "eyebrow": "06 · Start",
+      "line1": "One domain,",
+      "line2": "one line of script.",
+      "step1": {
+        "title": "Register your domain",
+        "body": "Pavy finds your product pages.",
+        "sample": "48 product pages found"
+      },
+      "step2": {
+        "title": "Choose the products to answer for",
+        "body": "Pavy reads and indexes the pages you pick.",
+        "sample": "Indexed · Ready to answer"
+      },
+      "step3": {
+        "title": "Paste the snippet",
+        "body": "Add one line to the <head> of each page where the chatbot should appear.",
+        "action": "Copy snippet"
+      },
+      "step4": {
+        "title": "Check the installation",
+        "body": "See right in the console whether it was detected.",
+        "sample": "Detected"
+      },
+      "reviewsNote": "Reviews are collected automatically, or uploaded as a review file (.xlsx, .csv).",
+      "platforms": "Your own store on Cafe24, MakeShop and more",
+      "team": "Invite teammates as admin, editor or viewer."
+    },
+    "final": {
+      "h2Line1": "What are your customers",
+      "h2Line2": "wondering about right now?",
+      "body": "Register a domain and Pavy starts finding and reading your product pages."
     }
   }
 }
