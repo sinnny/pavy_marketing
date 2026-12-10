@@ -652,12 +652,33 @@
       "title": "User Guide & Documentation",
       "description": "Comprehensive documentation to integrate, customize, and deploy our AI chatbot widget."
     },
-    "demoRequest": {
-      "title": "Request a Demo",
-      "description": "See how our enterprise AI agent can reduce support volume by 40%.",
-      "fullName": "Full Name",
-      "workEmail": "Work Email",
-      "submit": "Submit Request"
+    "contact": {
+      "title": "Contact us",
+      "subtitle": "Leave your question and we'll reply by email.",
+      "fields": {
+        "name": "Name",
+        "email": "Email",
+        "company": "Company or store (optional)",
+        "message": "Message"
+      },
+      "consent": {
+        "label": "I agree to the collection and use of my personal information (required)",
+        "summary": "We collect: name, email, company and message · Purpose: answering your inquiry · Kept for: 3 years",
+        "more": "Details"
+      },
+      "submit": "Send",
+      "success": "Message sent. We'll reply to the email address you gave us.",
+      "emailLead": "Prefer email?",
+      "errors": {
+        "nameRequired": "Enter your name.",
+        "emailInvalid": "Check your email address.",
+        "messageRequired": "Enter your message.",
+        "tooLong": "Up to {{max}} characters.",
+        "consentRequired": "Please agree to the collection and use of your personal information.",
+        "invalid": "Check what you entered.",
+        "rateLimited": "We're getting a lot of messages. Please try again shortly.",
+        "failed": "We couldn't send your message. Please try again shortly."
+      }
     },
     "pricing": {
       "hero": {
@@ -870,7 +891,8 @@
         "backToHome": "Back to Home",
         "effectiveDate": "Effective Date",
         "lastUpdated": "Last Updated",
-        "onThisPage": "On this page"
+        "onThisPage": "On this page",
+        "contactLink": "Contact page"
       },
       "cookieBanner": {
         "title": "We value your privacy",
@@ -946,10 +968,18 @@
             "title": "6. Cookies and Tracking",
             "content": "We use cookies and similar tracking technologies to track activity on our service and hold certain information. You can manage your cookie preferences through our cookie consent banner."
           },
+          "inquiry": {
+            "title": "7. Inquiries",
+            "content": "When you send us a message through the contact page, we handle it as follows.",
+            "items": [
+              "Collected: name, email, company or store (optional) and your message. Your IP address is used only to prevent abuse and is not stored with your inquiry.",
+              "Purpose: to review and answer your inquiry",
+              "Retention: 3 years from the date we receive it"
+            ]
+          },
           "contact": {
-            "title": "7. Contact Us",
-            "content": "If you have any questions about this Privacy Policy, please contact us at:",
-            "email": "Email: privacy@pavy.ai"
+            "title": "8. Contact Us",
+            "content": "If you have any questions about this Privacy Policy, please contact us at:"
           }
         }
       },
@@ -1002,8 +1032,7 @@
           },
           "contact": {
             "title": "10. Contact Us",
-            "content": "If you have any questions about these Terms, please contact us at:",
-            "email": "Email: legal@pavy.ai"
+            "content": "If you have any questions about these Terms, please contact us at:"
           }
         }
       }
@@ -1026,9 +1055,9 @@
       "title": "Product Chatbot — Autonomous AI Agent | Pavy.ai",
       "description": "Learn all about our highly customizable, AI-driven chatbot widget for your website."
     },
-    "demo": {
-      "title": "Request a Demo | Pavy.ai",
-      "description": "See how our enterprise AI agent can reduce support volume by 40%."
+    "contact": {
+      "title": "Contact Us | Pavy.ai",
+      "description": "Questions about getting started with Pavy, pricing or how it works? Send us a message and we'll reply by email."
     },
     "guide": {
       "title": "User Guide — Setup & Integration | Pavy.ai",

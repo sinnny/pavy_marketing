@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from '@pavy/i18n';
 import LegalPageLayout from '../../components/legal/LegalPageLayout';
+import LegalContactLine from '../../components/legal/LegalContactLine';
 import { SEOHead } from '../../components/SEOHead';
 
 export default function PrivacyPolicy() {
@@ -13,6 +14,7 @@ export default function PrivacyPolicy() {
     'security',
     'gdpr',
     'cookies',
+    'inquiry',
     'contact'
   ];
 
@@ -42,11 +44,7 @@ export default function PrivacyPolicy() {
                 ))}
               </ul>
             )}
-            {section === 'contact' && (
-              <p>
-                {t('pages.legal.privacy.sections.contact.email')}
-              </p>
-            )}
+            {section === 'contact' && <LegalContactLine />}
           </React.Fragment>
         ))}
       </LegalPageLayout>

@@ -8,7 +8,7 @@ const ROUTES = [
   '/product/chatbot',
   '/product/dashboard',
   '/pricing',
-  '/demo',
+  '/contact',
   '/guide',
 ];
 

@@ -4,7 +4,8 @@ import typography from '@tailwindcss/typography';
 
 export default {
     darkMode: ['class', '[data-theme="dark"]'],
-    content: ['./index.html', './src/**/*.{ts,tsx,js,jsx}'],
+    // @pavy/ui ships class names in its source, so scan it or its components render unstyled.
+    content: ['./index.html', './src/**/*.{ts,tsx,js,jsx}', '../../packages/ui/src/**/*.{ts,tsx}'],
     presets: [sharedPreset],
     plugins: [typography],
     theme: {
@@ -14,6 +15,12 @@ export default {
                     primary: '#6366f1', // Indigo 500
                     secondary: '#818cf8', // Indigo 400
                     text: '#0f172a', // Slate 900
+                    // @pavy/ui components read the numeric scale (preset = sky); keep them on the site's indigo.
+                    50: '#eef2ff',
+                    100: '#e0e7ff',
+                    500: '#818cf8',
+                    600: '#6366f1',
+                    700: '#4f46e5',
                 },
                 surface: {
                     DEFAULT: '#ffffff',

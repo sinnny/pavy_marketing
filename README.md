@@ -54,7 +54,7 @@ pnpm install
 루트 디렉토리에서 실행 가능한 주요 명령어입니다.
 
 - `pnpm build`: 모든 앱과 패키지를 빌드합니다.
-  마케팅 사이트 운영 빌드에는 배포된 관리자 가입 페이지의 HTTPS 주소를 `VITE_ADMIN_SIGNUP_URL`로 설정합니다. 빌드 환경 변수나 `apps/site/.env.production.local`을 사용하세요.
+  마케팅 사이트 운영 빌드에는 배포된 관리자 가입 페이지의 HTTPS 주소를 `VITE_ADMIN_SIGNUP_URL`로, 문의 페이지가 쓰는 관리자 API 주소(예: `https://…/admin/v1`)를 `VITE_ADMIN_API_BASE_URL`로 설정합니다. 빌드 환경 변수나 `apps/site/.env.production.local`을 사용하세요.
 - `pnpm lint`: 전체 프로젝트의 린트를 검사합니다.
 - `pnpm typecheck`: TypeScript 타입 검사를 수행합니다.
 - `pnpm format`: Prettier를 사용하여 코드 포맷팅을 적용합니다.

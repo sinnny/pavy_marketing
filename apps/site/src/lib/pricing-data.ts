@@ -219,7 +219,7 @@ export const plans: PlanTier[] = [
       'pages.pricing.plans.enterprise.features.f4',
     ],
     ctaKey: 'pages.pricing.plans.enterprise.cta',
-    ctaHref: 'mailto:axiomni.official@gmail.com',
+    ctaHref: '/contact?topic=sales',
     highlighted: false,
   },
 ];
