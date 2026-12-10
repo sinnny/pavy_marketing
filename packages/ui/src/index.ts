@@ -4,6 +4,8 @@ export { Button, buttonVariants } from './components/button.js';
 export type { ButtonProps } from './components/button.js';
 export { Input } from './components/input.js';
 export type { InputProps } from './components/input.js';
+export { Textarea } from './components/textarea.js';
+export type { TextareaProps } from './components/textarea.js';
 export { Modal } from './components/modal.js';
 export type { ModalProps } from './components/modal.js';
 export { Dropdown } from './components/dropdown.js';

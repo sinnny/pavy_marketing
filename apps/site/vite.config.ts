@@ -129,20 +129,26 @@ export default defineConfig({
       apply: 'build',
       configResolved({ env, mode }) {
         if (mode === 'development') return;
-        const value = env.VITE_ADMIN_SIGNUP_URL;
-        const url = value && URL.canParse(value) ? new URL(value) : null;
-        const host = url?.hostname.replace(/\.$/, '') ?? '';
         const local = new BlockList();
         local.addSubnet('127.0.0.0', 8);
         local.addAddress('0.0.0.0');
         local.addAddress('::', 'ipv6');
         local.addAddress('::1', 'ipv6');
-        const localIp = host.startsWith('[')
-          ? local.check(host.slice(1, -1), 'ipv6')
-          : local.check(host);
-        if (url?.protocol !== 'https:' || url.username || url.password ||
-            host === 'localhost' || host.endsWith('.localhost') || localIp) {
-          throw new Error('Set VITE_ADMIN_SIGNUP_URL to the public HTTPS admin signup URL for this release.');
+        const required = {
+          VITE_ADMIN_SIGNUP_URL: 'admin signup URL',
+          VITE_ADMIN_API_BASE_URL: 'admin API base URL',
+        };
+        for (const [name, what] of Object.entries(required)) {
+          const value = env[name];
+          const url = value && URL.canParse(value) ? new URL(value) : null;
+          const host = url?.hostname.replace(/\.$/, '') ?? '';
+          const localIp = host.startsWith('[')
+            ? local.check(host.slice(1, -1), 'ipv6')
+            : local.check(host);
+          if (url?.protocol !== 'https:' || url.username || url.password ||
+              host === 'localhost' || host.endsWith('.localhost') || localIp) {
+            throw new Error(`Set ${name} to the public HTTPS ${what} for this release.`);
+          }
         }
       },
     },

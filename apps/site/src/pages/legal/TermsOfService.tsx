@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from '@pavy/i18n';
 import LegalPageLayout from '../../components/legal/LegalPageLayout';
+import LegalContactLine from '../../components/legal/LegalContactLine';
 import { SEOHead } from '../../components/SEOHead';
 
 export default function TermsOfService() {
@@ -45,11 +46,7 @@ export default function TermsOfService() {
                 ))}
               </ul>
             )}
-            {section === 'contact' && (
-              <p>
-                {t('pages.legal.terms.sections.contact.email')}
-              </p>
-            )}
+            {section === 'contact' && <LegalContactLine />}
           </React.Fragment>
         ))}
       </LegalPageLayout>

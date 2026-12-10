@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from '@pavy/i18n';
 import { getSignupUrl } from '../lib/signup';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { SEOHead } from '../components/SEOHead';
 import { trackEvent } from '../lib/analytics';
+import { useLocale } from '../hooks/useLocale';
 
 export default function Pricing() {
   const { t } = useTranslation('site');
+  const { localePath } = useLocale();
   const billingUrl = new URL('billing', new URL(getSignupUrl(), window.location.href)).href;
 
   useEffect(() => {
@@ -55,12 +58,12 @@ export default function Pricing() {
           <p className="text-slate-600 mb-8 max-w-lg mx-auto">
             {t('pages.pricing.bottom_cta.subtitle')}
           </p>
-          <a
-            href="mailto:axiomni.official@gmail.com"
+          <Link
+            to={localePath('/contact?topic=sales')}
             className="inline-block bg-brand-primary text-white font-bold px-8 py-3.5 rounded-full hover:bg-indigo-700 transition-colors shadow-md"
           >
             {t('pages.pricing.bottom_cta.button')}
-          </a>
+          </Link>
         </section>
       </main>
       <Footer />

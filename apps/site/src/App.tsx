@@ -22,10 +22,17 @@ const Customers = lazy(() => import("./pages/Customers"));
 const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail"));
 const PrivacyPolicy = lazy(() => import("./pages/legal/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/legal/TermsOfService"));
+const Contact = lazy(() => import("./pages/Contact"));
 
 function RootRedirect() {
   const lang = detectLanguage();
   return <Navigate to={`/${lang}`} replace />;
+}
+
+// Older sitemaps and bookmarks still link /demo; it now means "talk to us".
+function DemoRedirect() {
+  const lang = detectLanguage();
+  return <Navigate to={`/${lang}/contact`} replace />;
 }
 
 // docs.pavy.ai/troubleshoot/<slug> is the canonical fix-URL surface emitted by
@@ -82,6 +89,7 @@ function App() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/troubleshoot/*" element={<TroubleshootRedirect />} />
         <Route path="/docs/*" element={<DocsRootRedirect />} />
+        <Route path="/demo" element={<DemoRedirect />} />
         <Route
           path="/sales-deck"
           element={
@@ -135,6 +143,12 @@ function App() {
               <Pricing />
             </Suspense>
           } />
+          <Route path="contact" element={
+            <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+              <Contact />
+            </Suspense>
+          } />
+          <Route path="demo" element={<Navigate to="../contact" replace />} />
           <Route path="legal/privacy" element={
             <Suspense fallback={<div className="min-h-screen bg-white" />}>
               <PrivacyPolicy />

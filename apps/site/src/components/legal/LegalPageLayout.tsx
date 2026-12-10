@@ -35,6 +35,11 @@ export default function LegalPageLayout({ title, effectiveDate, children }: Lega
         };
       });
       setToc(tocItems);
+      // Lazy pages mount after the browser's own hash jump, so deep links such as #inquiry land here.
+      if (window.location.hash) {
+        // Section ids are plain ASCII keys, so no decodeURIComponent (it throws on a malformed hash).
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+      }
     }
   }, [children]);
 

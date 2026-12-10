@@ -47,7 +47,7 @@ export default function Footer({ tone = 'light' }: FooterProps) {
                     </div>
                     <div className="flex flex-col gap-6">
                         <span className={c.heading}>{t('footer.links.company')}</span>
-                        <a href="mailto:axiomni.official@gmail.com" className={linkClass}>{t('footer.links.contact')}</a>
+                        <Link to={localePath('/contact')} className={linkClass}>{t('footer.links.contact')}</Link>
                     </div>
                     <div className="flex flex-col gap-6">
                         <span className={c.heading}>{t('footer.links.legal')}</span>
