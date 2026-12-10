@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@pavy/i18n';
@@ -8,7 +8,7 @@ import Footer from '../components/Footer';
 import { SEOHead } from '../components/SEOHead';
 import { useLocale } from '../hooks/useLocale';
 import { trackEvent } from '../lib/analytics';
-import { CONTACT_EMAIL, sendInquiry } from '../lib/contact';
+import { CONTACT_EMAIL, TURNSTILE_SITE_KEY, loadTurnstile, sendInquiry } from '../lib/contact';
 import type { InquiryTopic } from '../lib/contact';
 
 type TextField = 'name' | 'email' | 'company' | 'message';
@@ -24,6 +24,45 @@ const TOPICS = new Map<string, InquiryTopic>([['sales', 'SALES'], ['support', 'S
 
 const fieldId = (field: Field) => `contact-${field}`;
 
+/** Renders an invisible-until-needed Turnstile widget into `containerRef` while `isActive`; no-op without a site key. */
+function useTurnstile(language: string, isActive: boolean) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | undefined>(undefined);
+  const [token, setToken] = useState('');
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !isActive) return;
+    let isCancelled = false;
+    // A failed script load leaves the token empty, so submitting shows captchaPending instead of sending.
+    loadTurnstile()
+      .then((turnstile) => {
+        if (isCancelled || !containerRef.current) return;
+        setToken('');
+        widgetIdRef.current = turnstile.render(containerRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          appearance: 'interaction-only',
+          language,
+          callback: setToken,
+          'expired-callback': () => setToken(''),
+          'error-callback': () => setToken(''),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      isCancelled = true;
+      if (widgetIdRef.current) window.turnstile?.remove(widgetIdRef.current);
+      widgetIdRef.current = undefined;
+    };
+  }, [language, isActive]);
+
+  const reset = useCallback(() => {
+    setToken('');
+    if (widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
+  }, []);
+
+  return { containerRef, token, reset };
+}
+
 export default function Contact() {
   const { t } = useTranslation('site');
   const { currentLanguage, localePath } = useLocale();
@@ -37,6 +76,7 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const successRef = useRef<HTMLParagraphElement>(null);
+  const { containerRef: captchaRef, token: captchaToken, reset: resetCaptcha } = useTurnstile(currentLanguage, !isSent);
 
   useEffect(() => {
     if (isSent) successRef.current?.focus();
@@ -81,6 +121,10 @@ export default function Contact() {
       return;
     }
     setErrors({});
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setFormError(t('pages.contact.errors.captchaPending'));
+      return;
+    }
     setIsSubmitting(true);
     const result = await sendInquiry({
       name: trimmed.name,
@@ -91,12 +135,19 @@ export default function Contact() {
       locale: currentLanguage,
       privacyConsent: true,
       website: trimmed.website,
+      captchaToken: captchaToken || undefined,
     });
     setIsSubmitting(false);
 
     if (result.kind === 'sent') {
       trackEvent('submit_contact', { topic });
       setIsSent(true);
+      return;
+    }
+    // Tokens are single-use and the server may already have spent this one, so every failed send gets a fresh one.
+    if (TURNSTILE_SITE_KEY) resetCaptcha();
+    if (result.kind === 'captchaFailed') {
+      setFormError(t('pages.contact.errors.captchaFailed'));
       return;
     }
     if (result.kind === 'invalid') {
@@ -218,9 +269,13 @@ export default function Contact() {
                     {formError}
                   </p>
                 ) : null}
-                <Button type="submit" isLoading={isSubmitting} className="w-full">
-                  {t('pages.contact.submit')}
-                </Button>
+                {/* One stack slot: the interaction-only widget is usually hidden and must not add a gap. */}
+                <div>
+                  {TURNSTILE_SITE_KEY ? <div ref={captchaRef} className="[&>*]:mb-4" /> : null}
+                  <Button type="submit" isLoading={isSubmitting} className="w-full">
+                    {t('pages.contact.submit')}
+                  </Button>
+                </div>
               </Form>
             )}
           </div>

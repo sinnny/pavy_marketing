@@ -677,7 +677,9 @@
         "consentRequired": "Please agree to the collection and use of your personal information.",
         "invalid": "Check what you entered.",
         "rateLimited": "We're getting a lot of messages. Please try again shortly.",
-        "failed": "We couldn't send your message. Please try again shortly."
+        "failed": "We couldn't send your message. Please try again shortly.",
+        "captchaPending": "The security check isn't finished yet. Please try again in a moment.",
+        "captchaFailed": "Verification failed. Please try again."
       }
     },
     "pricing": {
