@@ -663,7 +663,7 @@
       },
       "consent": {
         "label": "I agree to the collection and use of my personal information (required)",
-        "summary": "We collect: name, email, company and message · Purpose: answering your inquiry · Kept for: 3 years",
+        "summary": "We collect: name, email, company and message · Purpose: answering your inquiry · Kept for: 2 years",
         "more": "Details"
       },
       "submit": "Send",
@@ -976,7 +976,7 @@
             "items": [
               "Collected: name, email, company or store (optional) and your message. Your IP address is used only to prevent abuse and is not stored with your inquiry.",
               "Purpose: to review and answer your inquiry",
-              "Retention: 3 years from the date we receive it"
+              "Retention: 2 years from the date we receive it"
             ]
           },
           "contact": {
